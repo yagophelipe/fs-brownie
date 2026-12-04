@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Produtos')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<div class="secao-topo secao-topo-inicio">
+			<h1>Produtos</h1>
+			<a class="btn" th:href="@{/admin/produtos/form}">Novo produto</a>
+		</div>
+
+		<nav th:replace="~{fragmentos :: adminMenu('produtos')}"></nav>
+
+		<p class="aviso-erro" role="alert" th:if="${param.imagemGrande != null}">A imagem é grande demais. Escolha uma de até 10 MB.</p>
+
+		<div class="tabela-wrap" th:if="${!produtos.isEmpty()}">
+			<table class="tabela">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Foto</th>
+						<th>Nome</th>
+						<th>Categoria</th>
+						<th class="num">Preço</th>
+						<th>Personalizável</th>
+						<th>Na loja</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${produtos}">
+						<td data-label="ID" th:text="${p.id}">1</td>
+						<td data-label="Foto">
+							<img class="miniatura" th:if="${!#strings.isEmpty(p.imagem)}" th:src="@{${p.imagem}}" alt="">
+							<span class="miniatura miniatura-vazia" th:if="${#strings.isEmpty(p.imagem)}" th:text="${p.categoria.icone}" aria-label="Sem foto">🍫</span>
+						</td>
+						<td data-label="Nome" th:text="${p.nome}">Brownie</td>
+						<td data-label="Categoria" th:text="${p.categoria.descricao}">Brownies</td>
+						<td data-label="Preço" class="num"
+							th:text="${p.categoria.precoSobConsulta} ? 'Sob consulta' : 'R$ ' + ${#numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}">R$ 9,00</td>
+						<td data-label="Personalizável" th:text="${p.permitePersonalizacao} ? 'Sim' : 'Não'">Não</td>
+						<td data-label="Na loja">
+							<span class="selo" th:classappend="${p.disponivel} ? 'selo-ativo' : 'selo-inativo'"
+								th:text="${p.disponivel} ? 'Visível' : 'Escondido'">Visível</span>
+						</td>
+						<td data-label="Ações">
+							<div class="acoes">
+								<a class="btn btn-secundario btn-pequeno" th:href="@{/admin/produtos/{id}/selecionar(id=${p.id})}">Editar</a>
+
+								<a class="btn btn-secundario btn-pequeno" th:if="${!p.categoria.precoSobConsulta}"
+									th:href="@{/admin/produtos/{id}/sabores(id=${p.id})}"
+									th:text="'Sabores (' + ${#lists.size(p.sabores)} + ')'">Sabores</a>
+
+								<form th:action="@{/admin/produtos/{id}/alternar(id=${p.id})}" method="post">
+									<button class="btn btn-secundario btn-pequeno" type="submit"
+										th:text="${p.disponivel} ? 'Esconder' : 'Mostrar'">Esconder</button>
+								</form>
+
+								<form th:action="@{/admin/produtos/{id}/remover(id=${p.id})}" method="post"
+									onsubmit="return confirm('Remover este produto? Se ele já foi vendido, será apenas escondido da loja.')">
+									<button class="btn btn-perigo btn-pequeno" type="submit">Remover</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="vazio" th:if="${produtos.isEmpty()}">
+			<h2>Nenhum produto cadastrado</h2>
+			<p>Cadastre o primeiro brownie ou cesta para ele aparecer na loja.</p>
+			<a class="btn" th:href="@{/admin/produtos/form}">Cadastrar produto</a>
+		</div>
+
+	</main>
+</body>
+</html>

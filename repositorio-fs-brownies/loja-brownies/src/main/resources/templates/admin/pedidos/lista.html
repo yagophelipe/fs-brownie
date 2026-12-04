@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Pedidos')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<h1>Pedidos</h1>
+
+		<nav th:replace="~{fragmentos :: adminMenu('pedidos')}"></nav>
+
+		<div class="tabela-wrap" th:if="${!pedidos.isEmpty()}">
+			<table class="tabela">
+				<thead>
+					<tr>
+						<th>Nº</th>
+						<th>Cliente</th>
+						<th>WhatsApp</th>
+						<th>Feito em</th>
+						<th>Entregar em</th>
+						<th class="num">Total</th>
+						<th>Pagamento</th>
+						<th>Status</th>
+						<th><span class="sr-only">Abrir</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${pedidos}">
+						<td data-label="Nº" th:text="${p.id}">1</td>
+						<td data-label="Cliente" th:text="${p.nomeCliente}">Ana</td>
+						<td data-label="WhatsApp" th:text="${p.telefone}">(84) 99999-9999</td>
+						<td data-label="Feito em" th:text="${#temporals.format(p.dataHora, 'dd/MM/yyyy HH:mm')}">15/10/2026 14:30</td>
+						<td data-label="Entregar em" th:text="${#temporals.format(p.dataEntrega, 'dd/MM/yyyy')}">20/10/2026</td>
+						<td data-label="Total" class="num" th:text="'R$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}">R$ 69,90</td>
+						<td data-label="Pagamento" th:text="${p.formaPagamento != null} ? ${p.formaPagamento.descricao} : '-'">Pix</td>
+						<td data-label="Status">
+							<span class="selo" th:classappend="'status-' + ${#strings.toLowerCase(p.status.name())}"
+								th:text="${p.status.descricao}">Pendente</span>
+						</td>
+						<td data-label="">
+							<a class="btn btn-secundario btn-pequeno" th:href="@{/admin/pedidos/{id}(id=${p.id})}">Abrir</a>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="vazio" th:if="${pedidos.isEmpty()}">
+			<h2>Nenhum pedido ainda</h2>
+			<p>Quando alguém finalizar uma compra na loja, o pedido aparece aqui.</p>
+		</div>
+
+	</main>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Entrega')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+
+		<h1>Dados para entrega</h1>
+
+		<div class="duas-colunas">
+
+			<form class="painel" id="form-entrega" th:action="@{/pedidos}" th:object="${pedido}" method="post"
+				th:attr="data-google-key=${googleMapsKey}">
+
+				<p class="aviso-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Mensagem de erro</p>
+
+				<div class="campo">
+					<label for="nomeCliente">Seu nome</label>
+					<input type="text" id="nomeCliente" th:field="*{nomeCliente}" required maxlength="120" autocomplete="name">
+				</div>
+
+				<div class="campo">
+					<label for="telefone">WhatsApp</label>
+					<input type="tel" id="telefone" th:field="*{telefone}" required maxlength="20"
+						placeholder="(84) 99999-9999" autocomplete="tel">
+				</div>
+
+				<fieldset class="campo-endereco">
+					<legend>Endereço de entrega</legend>
+
+					<div class="campo">
+						<label for="cep">CEP</label>
+						<input type="text" id="cep" th:field="*{cep}" required inputmode="numeric" maxlength="9"
+							pattern="[0-9]{5}-?[0-9]{3}" title="Digite os 8 números do CEP" placeholder="00000-000"
+							autocomplete="postal-code">
+						<p class="ajuda">
+							<span id="cep-status" role="status">Digite o CEP e preenchemos o endereço para você.</span>
+							<a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank"
+								rel="noopener">Não sei o meu CEP</a>
+						</p>
+					</div>
+
+					<!-- busca do Google Maps: so aparece se houver chave configurada e a internet responder -->
+					<div class="campo" id="busca-google-bloco" hidden>
+						<label>Ou busque pelo nome da rua</label>
+						<div id="busca-google-local"></div>
+						<p class="ajuda">Sugestões do Google Maps. Escolha uma e os campos abaixo são preenchidos.</p>
+					</div>
+
+					<div class="campo-duplo">
+						<div class="campo">
+							<label for="rua">Rua</label>
+							<input type="text" id="rua" th:field="*{rua}" required maxlength="150"
+								autocomplete="off" placeholder="Nome da rua">
+						</div>
+						<div class="campo">
+							<label for="numero">Número</label>
+							<input type="text" id="numero" th:field="*{numero}" required maxlength="20"
+								autocomplete="off" placeholder="Ex.: 123">
+						</div>
+					</div>
+
+					<div class="campo">
+						<label for="bairro">Bairro</label>
+						<input type="text" id="bairro" th:field="*{bairro}" list="lista-bairros" required maxlength="100"
+							autocomplete="off" placeholder="Escolha ou digite o bairro">
+						<p class="ajuda">Ao digitar, aparecem sugestões de bairro. Se o seu não estiver na lista, é só escrever.</p>
+					</div>
+
+					<div class="campo">
+						<label for="cidade">Cidade</label>
+						<input type="text" id="cidade" th:field="*{cidade}" required maxlength="100" autocomplete="address-level2">
+					</div>
+
+					<div class="campo">
+						<label for="complemento">Complemento ou ponto de referência (opcional)</label>
+						<input type="text" id="complemento" th:field="*{complemento}" maxlength="200"
+							placeholder="Ex.: casa azul, perto da praça">
+					</div>
+
+					<!-- sugestoes de bairro enquanto a pessoa digita -->
+					<datalist id="lista-bairros">
+						<option th:each="b : ${bairros}" th:value="${b}"></option>
+					</datalist>
+				</fieldset>
+
+				<div class="campo">
+					<label for="dataEntrega">Dia da entrega</label>
+					<input type="date" id="dataEntrega" th:field="*{dataEntrega}" required
+						th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+						th:max="${#temporals.format(#temporals.createNow().plusYears(2), 'yyyy-MM-dd')}">
+				</div>
+
+				<div class="campo">
+					<label for="observacoes">Observações (opcional)</label>
+					<textarea id="observacoes" th:field="*{observacoes}" rows="3" maxlength="1000"
+						placeholder="Horário preferido, alergias, instruções para o entregador"></textarea>
+				</div>
+
+				<!-- ===== Forma de pagamento ===== -->
+				<fieldset class="campo-endereco campo-pagamento">
+					<legend>Forma de pagamento</legend>
+
+					<div class="opcoes-pagamento">
+						<div class="opcao" th:each="f : ${formasPagamento}">
+							<input type="radio" name="formaPagamento" th:id="'pag-' + ${f.name()}" th:value="${f}"
+								th:checked="${pedido.formaPagamento == f}" th:attr="data-ajuda=${f.instrucao}" required>
+							<label th:for="'pag-' + ${f.name()}">
+								<span class="opcao-icone" aria-hidden="true" th:text="${f.icone}">💠</span>
+								<span th:text="${f.descricao}">Pix</span>
+							</label>
+						</div>
+					</div>
+					<p class="ajuda" id="pag-ajuda" aria-live="polite">Escolha como você prefere pagar.</p>
+
+					<!-- a telinha do troco: aparece quando a pessoa escolhe Dinheiro -->
+					<div class="telinha-troco" id="telinha-troco" role="group" aria-labelledby="troco-titulo">
+						<h3 id="troco-titulo">Pagamento em dinheiro</h3>
+						<p class="troco-pergunta">Você precisa de troco?</p>
+
+						<div class="opcoes-troco">
+							<div class="opcao">
+								<input type="radio" name="precisaTroco" id="troco-nao" value="false"
+									th:checked="${pedido.precisaTroco != null and !pedido.precisaTroco}">
+								<label for="troco-nao">Não preciso de troco</label>
+							</div>
+							<div class="opcao">
+								<input type="radio" name="precisaTroco" id="troco-sim" value="true"
+									th:checked="${pedido.precisaTroco != null and pedido.precisaTroco}">
+								<label for="troco-sim">Preciso de troco</label>
+							</div>
+						</div>
+
+						<div class="campo" id="campo-troco-valor">
+							<label for="trocoPara">Troco para quanto? (R$)</label>
+							<input type="number" id="trocoPara" name="trocoPara" step="0.01" inputmode="decimal"
+								th:min="${trocoMinimo}" th:value="${pedido.trocoPara}" placeholder="Ex.: 100.00">
+							<p class="ajuda">Digite o valor da nota que você vai entregar. O total do pedido é
+								<strong th:text="'R$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 54,00</strong>.</p>
+						</div>
+					</div>
+				</fieldset>
+
+				<div class="botoes">
+					<a class="btn btn-secundario" th:href="@{/carrinho}">Voltar ao carrinho</a>
+					<button class="btn" type="submit">Enviar pedido</button>
+				</div>
+
+			</form>
+
+			<aside class="painel" aria-labelledby="resumo-titulo">
+				<h2 id="resumo-titulo">Resumo</h2>
+
+				<div class="resumo-linha" th:each="item : ${itens}">
+					<span>
+						<span th:text="${item.quantidade} + 'x ' + ${item.nome}">2x Brownie</span>
+						<small th:if="${!#strings.isEmpty(item.personalizacao)}" th:text="${item.personalizacao}">Sabor: Oreo</small>
+					</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 20,00</span>
+				</div>
+
+				<div class="resumo-total">
+					<span>Total</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+				</div>
+
+				<p class="ajuda">Depois de enviar, você recebe a confirmação no WhatsApp.</p>
+			</aside>
+
+		</div>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+
+	<script th:src="@{/js/endereco.js}" defer></script>
+	<script th:src="@{/js/pagamento.js}" defer></script>
+</body>
+</html>

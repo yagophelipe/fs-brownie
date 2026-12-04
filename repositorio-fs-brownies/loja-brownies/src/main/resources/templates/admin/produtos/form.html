@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Produto')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<h1 th:text="${produto.id == null} ? 'Novo produto' : 'Editar produto'">Novo produto</h1>
+
+		<div class="form-previa">
+
+			<!-- o token CSRF tambem vai no endereco: formularios com arquivo precisam disso -->
+			<form class="painel" th:action="@{/admin/produtos(${_csrf.parameterName}=${_csrf.token})}"
+				th:object="${produto}" method="post" enctype="multipart/form-data">
+
+				<p class="aviso-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Mensagem de erro</p>
+
+				<input type="hidden" th:field="*{id}">
+
+				<div class="campo">
+					<label for="nome">Nome</label>
+					<input type="text" id="nome" th:field="*{nome}" required maxlength="120">
+				</div>
+
+				<div class="campo">
+					<label for="categoria">Categoria</label>
+					<select id="categoria" th:field="*{categoria}" required>
+						<option th:each="c : ${categorias}" th:value="${c}" th:text="${c.descricao}">Brownies</option>
+					</select>
+				</div>
+
+				<div class="campo">
+					<label for="preco">Preço (R$)</label>
+					<input type="number" id="preco" th:field="*{preco}" step="0.01" min="0">
+					<p class="ajuda">Obrigatório, exceto nas <strong>cestas</strong>: o valor delas não aparece no site e é combinado pelo WhatsApp.</p>
+				</div>
+
+				<div class="campo">
+					<label for="descricao">Descrição</label>
+					<textarea id="descricao" th:field="*{descricao}" rows="4" maxlength="1000"></textarea>
+				</div>
+
+				<p class="ajuda" th:if="${produto.id != null and produto.categoria != null and !produto.categoria.precoSobConsulta}">
+					Sabores deste produto (cada um com a sua foto):
+					<a th:href="@{/admin/produtos/{id}/sabores(id=${produto.id})}">gerenciar sabores</a>.
+				</p>
+
+				<fieldset class="campo-foto">
+					<legend>Foto do produto</legend>
+
+					<div class="campo">
+						<label for="arquivo">Enviar do computador</label>
+						<input type="file" id="arquivo" name="arquivo" accept="image/jpeg,image/png,image/webp,image/gif">
+						<p class="ajuda">JPG, PNG, WEBP ou GIF, de até 10 MB.</p>
+					</div>
+
+					<div class="divisor"><span>ou</span></div>
+
+					<div class="campo">
+						<label for="linkImagem">Usar uma imagem da internet</label>
+						<input type="url" id="linkImagem" name="linkImagem" maxlength="255" placeholder="https://..."
+							th:value="${produto.imagem != null and produto.imagem.startsWith('http')} ? ${produto.imagem}">
+						<p class="ajuda">Cole o link direto da imagem (costuma terminar em .jpg ou .png).</p>
+					</div>
+
+					<div class="campo-check" th:if="${!#strings.isEmpty(produto.imagem)}">
+						<input type="checkbox" id="removerImagem" name="removerImagem">
+						<label for="removerImagem">Remover a foto atual</label>
+					</div>
+				</fieldset>
+
+				<div class="campo-check">
+					<input type="checkbox" id="permitePersonalizacao" th:field="*{permitePersonalizacao}">
+					<label for="permitePersonalizacao">O cliente pode personalizar (itens, cartão)</label>
+				</div>
+
+				<div class="campo-check">
+					<input type="checkbox" id="disponivel" th:field="*{disponivel}">
+					<label for="disponivel">Visível na loja</label>
+				</div>
+
+				<div class="botoes">
+					<a class="btn btn-secundario" th:href="@{/admin/produtos}">Cancelar</a>
+					<button class="btn" type="submit">Salvar produto</button>
+				</div>
+
+			</form>
+
+			<!-- a telinha: mostra a imagem escolhida, do jeito que aparece nos cards da loja -->
+			<aside class="painel previa" aria-labelledby="previa-titulo">
+				<h2 id="previa-titulo">Prévia da imagem</h2>
+				<div class="previa-foto" id="previa" th:attr="data-atual=${produto.imagem}">
+					<img id="previa-img" alt="Prévia da imagem escolhida" hidden>
+					<span id="previa-vazio" class="icone" aria-hidden="true">🖼</span>
+				</div>
+				<p class="ajuda" id="previa-legenda" role="status">Nenhuma imagem selecionada.</p>
+			</aside>
+
+		</div>
+
+	</main>
+
+	<script>
+		(function () {
+			var arquivo = document.getElementById('arquivo');
+			var link = document.getElementById('linkImagem');
+			var remover = document.getElementById('removerImagem');
+			var img = document.getElementById('previa-img');
+			var vazio = document.getElementById('previa-vazio');
+			var legenda = document.getElementById('previa-legenda');
+			var atual = document.getElementById('previa').getAttribute('data-atual');
+			var LIMITE = 10 * 1024 * 1024;
+			var temporaria = null;
+
+			function limparTemporaria() {
+				if (temporaria) { URL.revokeObjectURL(temporaria); temporaria = null; }
+			}
+
+			function mostrar(src, texto) {
+				if (src) {
+					img.src = src;
+					img.hidden = false;
+					vazio.hidden = true;
+				} else {
+					img.removeAttribute('src');
+					img.hidden = true;
+					vazio.hidden = false;
+				}
+				legenda.textContent = texto;
+			}
+
+			// sem escolha nova: mostra a foto que o produto ja tem (ou nada)
+			function voltar() {
+				if (remover && remover.checked) { mostrar(null, 'A foto atual será removida ao salvar.'); }
+				else if (atual) { mostrar(atual, 'Foto atual do produto.'); }
+				else { mostrar(null, 'Nenhuma imagem selecionada.'); }
+			}
+
+			img.addEventListener('error', function () {
+				img.hidden = true;
+				vazio.hidden = false;
+				legenda.textContent = 'Não foi possível carregar esta imagem. Confira o link.';
+			});
+
+			arquivo.addEventListener('change', function () {
+				limparTemporaria();
+				var f = arquivo.files.length ? arquivo.files[0] : null;
+				if (f && f.size > LIMITE) {
+					alert('Esta imagem passa de 10 MB. Escolha uma menor.');
+					arquivo.value = '';
+					f = null;
+				}
+				if (f) {
+					link.value = '';
+					if (remover) { remover.checked = false; }
+					temporaria = URL.createObjectURL(f);
+					mostrar(temporaria, 'Nova imagem: ' + f.name);
+				} else {
+					voltar();
+				}
+			});
+
+			link.addEventListener('input', function () {
+				var endereco = link.value.trim();
+				if (endereco) {
+					limparTemporaria();
+					arquivo.value = '';
+					if (remover) { remover.checked = false; }
+					mostrar(endereco, 'Imagem da internet.');
+				} else {
+					voltar();
+				}
+			});
+
+			if (remover) {
+				remover.addEventListener('change', function () {
+					if (remover.checked) { limparTemporaria(); arquivo.value = ''; link.value = ''; }
+					voltar();
+				});
+			}
+
+			// ao abrir: se ja existe link no campo, mostra ele; senao a foto atual
+			if (link.value.trim()) { mostrar(link.value.trim(), 'Foto atual do produto.'); } else { voltar(); }
+		})();
+	</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Bem-vindo')}"></head>
+<body class="splash">
+
+	<main class="splash-conteudo">
+		<img class="splash-logo" th:src="@{/img/logo-fs-brownies.jpg}" width="735" height="735"
+			alt="FS Brownies, Flávia Simone Brownies">
+		<p class="splash-texto">Brownies, copos da felicidade e cestas personalizadas.</p>
+		<a class="btn btn-loja btn-grande" id="entrar" th:href="@{/inicio}">Entrar na loja</a>
+	</main>
+
+	<script>
+		// Abre a loja sozinho depois de alguns segundos (quem prefere menos movimento usa o botão)
+		if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			setTimeout(function () {
+				window.location.href = document.getElementById('entrar').href;
+			}, 4500);
+		}
+	</script>
+
+</body>
+</html>

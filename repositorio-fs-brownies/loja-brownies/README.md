@@ -1,0 +1,93 @@
+# FS Brownies: loja virtual
+
+**Equipe:** Yago Phelipe, Willian Kauan, José Mércio e Rivair Medeiros
+IFRN – Curso Técnico Integrado em Informática – Programação para Internet e Projeto de Desenvolvimento de Software (2026)
+
+## Documentação de PDS
+
+| Entrega | Arquivo |
+|---|---|
+| 1ª – Requisitos | [docs/01-requisitos.md](docs/01-requisitos.md) |
+| 2ª – Processos e modelos (Kanban e casos de uso) | [docs/02-processos-e-modelos.md](docs/02-processos-e-modelos.md) |
+| Quadro Kanban | aba **Projects** deste repositório |
+
+Brownies, copos da felicidade e cestas personalizadas da Flávia Simone.
+Java 17, Spring Boot 3, Spring Data JPA, Spring Security, **MySQL**, Thymeleaf, HTML, CSS e JavaScript.
+
+## Como abrir no Eclipse
+
+1. Descompacte o zip (o Eclipse não abre `.zip` direto).
+2. **File → Import → Maven → Existing Maven Projects**.
+3. Em **Root Directory**, escolha a pasta `loja-brownies` (a que tem o `pom.xml`) → **Finish**.
+4. Espere o download das dependências. Se sobrar erro vermelho: botão direito no projeto →
+   **Maven → Update Project** (Alt+F5).
+5. Deixe o **MySQL** ligado e rode `LojaApplication` (**Run As → Spring Boot App** ou **Java Application**).
+6. Abra http://localhost:8080
+
+Se você copiar arquivos para dentro do projeto pelo Windows, faça **Refresh (F5)** no projeto e
+**Project → Clean** antes de rodar, senão o Eclipse não enxerga fotos e telas novas.
+
+## Configuração (`src/main/resources/application.properties`)
+
+| O quê | Chave |
+|---|---|
+| Banco MySQL (o banco `loja` é criado sozinho) | `spring.datasource.*` |
+| WhatsApp e Instagram da loja | `loja.whatsapp`, `loja.whatsapp-exibicao`, `loja.instagram` |
+| Conta da administradora (**troque a senha**) | `loja.admin.email`, `loja.admin.senha` |
+| Chave Pix (opcional) | `loja.pix.chave`, `loja.pix.cidade` |
+| Busca de endereço do Google Maps (opcional) | `loja.google-maps-api-key` |
+| Aviso automático no WhatsApp (opcional) | `loja.whatsapp-api.*` |
+
+Se você já tinha mudado algo nesse arquivo (senha do admin, chave Pix), copie seus valores para cá.
+
+## Páginas
+
+| Endereço | O que é |
+|---|---|
+| `/` | Logo; abre a loja sozinha em alguns segundos |
+| `/inicio` | Página inicial: apresenta os produtos sem preço, com botões para a loja |
+| `/sobre` | Sobre nós |
+| `/loja` | Todos os produtos à venda, por categoria (`/loja?categoria=CESTA`) |
+| `/loja/{id}` | Produto: nos brownies com sabores, caixinha de sabor que troca a foto. Nas cestas, botão **Pedir pelo WhatsApp** |
+| `/carrinho` | Carrinho (a quantidade atualiza sozinha) |
+| `/pedidos/finalizar` | Entrega (CEP preenche o endereço) e pagamento (Pix, dinheiro com troco, cartão) |
+| `/login`, `/cadastro` | Aparecem antes de enviar o pedido; dá para continuar sem cadastro |
+| `/admin/produtos` | Painel: produtos, fotos (upload ou link) e **Sabores** de cada produto |
+| `/admin/pedidos` | Painel: pedidos, pagamento, troco, status e botão de avisar o cliente no WhatsApp |
+
+O painel só abre com a conta de administradora (botão **Entrar** do menu).
+
+## Catálogo
+
+Na primeira vez que roda, o programa cadastra o catálogo sozinho e não repete isso depois
+(o que você editar ou apagar no painel não volta):
+
+- **Brownies:** o produto **Brownie** com 11 sabores (cada um com a sua foto), o
+  **Brownie de cocada de maracujá** e o **Brownie com cobertura de chocolates**.
+- **Copos da felicidade:** 8 copos, sendo 5 com nome "(nome a definir)" para você trocar.
+- **Cestas personalizadas:** 5 modelos sem preço; o valor é combinado pelo WhatsApp.
+
+Os preços dos brownies (R$ 10,00) e dos copos (R$ 12,00) são de teste: ajuste no painel.
+
+## Pastas
+
+```
+src/main/java/ifrn/pi/loja
+├── LojaApplication.java   início, conta da administradora e catálogo
+├── controllers            páginas (loja, carrinho, pedidos, conta, painel)
+├── models                 Produto, Sabor, Pedido, ItemPedido, Usuario, Carrinho...
+├── repositories           acesso ao banco
+├── servicos               fotos, Pix, WhatsApp, telefones
+└── config                 segurança (login), uploads, tarefas em segundo plano
+src/main/resources
+├── application.properties
+├── templates              telas (Thymeleaf)
+└── static                 css, js e img (logo, produtos/, sabores/)
+uploads/                   fotos enviadas pelo painel (criada sozinha; guarde no backup)
+```
+
+## Antes de publicar na internet
+
+- Troque a senha do admin e não envie o `application.properties` com senhas para um repositório público.
+- Use HTTPS. Faça backup do banco (`mysqldump -u root -p loja > backup.sql`) e da pasta `uploads/`.
+- O site não cobra cartão online: dinheiro e cartão são na entrega, o Pix é transferido pelo cliente.

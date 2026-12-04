@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Menu</title>
+</head>
+<body>
+	<nav th:fragment="menu" class="nav" aria-label="Menu principal">
+		<div class="container nav-interno">
+			<a class="marca" th:href="@{/inicio}">FS Brownies</a>
+
+			<!-- so aparece em telas pequenas: carrinho sempre a vista + botao que abre o menu -->
+			<div class="nav-acoes">
+				<a class="carrinho-rapido" th:href="@{/carrinho}">Carrinho<span class="contador"
+					th:if="${qtdCarrinho != null and qtdCarrinho > 0}" th:text="${qtdCarrinho}">2</span></a>
+				<button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-lista">Menu</button>
+			</div>
+
+			<ul id="menu-lista" class="nav-lista">
+				<li>
+					<a th:href="@{/inicio}" th:classappend="${caminhoAtual == '/inicio'} ? 'atual'"
+						th:attr="aria-current=${caminhoAtual == '/inicio'} ? 'page' : null">Início</a>
+				</li>
+				<li>
+					<a th:href="@{/sobre}" th:classappend="${caminhoAtual == '/sobre'} ? 'atual'"
+						th:attr="aria-current=${caminhoAtual == '/sobre'} ? 'page' : null">Sobre nós</a>
+				</li>
+				<li>
+					<a class="loja-link" th:href="@{/loja}"
+						th:classappend="${caminhoAtual != null and #strings.startsWith(caminhoAtual, '/loja')} ? 'atual'"
+						th:attr="aria-current=${caminhoAtual != null and #strings.startsWith(caminhoAtual, '/loja')} ? 'page' : null">Loja</a>
+				</li>
+				<li class="item-carrinho">
+					<a class="carrinho-link" th:href="@{/carrinho}">Carrinho<span class="contador"
+						th:if="${qtdCarrinho != null and qtdCarrinho > 0}" th:text="${qtdCarrinho}">2</span></a>
+				</li>
+				<li class="menu-conta">
+					<a th:if="${usuarioNome == null}" th:href="@{/login}">Entrar</a>
+					<th:block th:if="${usuarioNome != null}">
+						<span class="ola" th:text="'Olá, ' + ${usuarioNome}">Olá, Maria</span>
+						<a th:if="${ehAdmin}" th:href="@{/admin/produtos}">Painel</a>
+						<form class="form-sair" th:action="@{/logout}" method="post">
+							<button class="link-botao" type="submit">Sair</button>
+						</form>
+					</th:block>
+				</li>
+			</ul>
+		</div>
+	</nav>
+</body>
+</html>

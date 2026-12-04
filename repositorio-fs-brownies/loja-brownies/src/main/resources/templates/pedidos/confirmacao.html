@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Pedido enviado')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container" th:with="waUrl='https://wa.me/' + ${lojaWhatsapp}">
+
+		<section class="confirmacao">
+			<h1>Pedido enviado!</h1>
+			<p th:if="${avisoAutomatico}">Recebemos o seu pedido. Você vai receber uma mensagem de confirmação no WhatsApp.</p>
+			<p th:unless="${avisoAutomatico}">Recebemos o seu pedido. Vamos chamar você no WhatsApp para confirmar a entrega.</p>
+			<div class="botoes">
+				<a class="btn" th:href="@{${waUrl}(text=${mensagemWhatsapp})}"
+					th:text="${pedido.formaPagamento != null and pedido.formaPagamento.name() == 'PIX'} ? 'Enviar comprovante no WhatsApp' : 'Falar com a gente no WhatsApp'">Falar com a gente no WhatsApp</a>
+				<a class="btn btn-secundario" th:href="@{/loja}">Continuar comprando</a>
+			</div>
+		</section>
+
+		<!-- como pagar -->
+		<section class="painel espaco-baixo" aria-labelledby="pagamento-titulo" th:if="${pedido.formaPagamento != null}">
+			<h2 id="pagamento-titulo">Pagamento: <span th:text="${pedido.formaPagamento.descricao}">Pix</span></h2>
+
+			<!-- Pix -->
+			<th:block th:if="${pedido.formaPagamento.name() == 'PIX'}">
+				<th:block th:if="${pixChave != null}">
+					<p>Faça o Pix de
+						<strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 54,00</strong>
+						e envie o comprovante pelo WhatsApp.</p>
+
+					<div class="pix-bloco">
+						<p class="pix-rotulo">Chave Pix</p>
+						<div class="pix-linha">
+							<code id="pix-chave" th:text="${pixChave}">chave</code>
+							<button class="btn btn-secundario btn-pequeno" type="button" data-copiar="pix-chave">Copiar chave</button>
+						</div>
+					</div>
+
+					<div class="pix-bloco" th:if="${pixCopiaECola != null}">
+						<p class="pix-rotulo">Pix copia e cola (já com o valor do pedido)</p>
+						<textarea id="pix-copia" class="pix-codigo" readonly rows="4" th:text="${pixCopiaECola}"></textarea>
+						<button class="btn btn-pequeno" type="button" data-copiar="pix-copia">Copiar código</button>
+					</div>
+				</th:block>
+				<p th:if="${pixChave == null}">Vamos enviar a chave Pix para o seu WhatsApp, para você fazer o pagamento.</p>
+			</th:block>
+
+			<!-- Dinheiro -->
+			<th:block th:if="${pedido.formaPagamento.name() == 'DINHEIRO'}">
+				<p>Pagamento em dinheiro na entrega.</p>
+				<p th:if="${pedido.precisaTroco != null and pedido.precisaTroco and pedido.valorTroco != null}">
+					Troco para <strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.trocoPara, 1, 'POINT', 2, 'COMMA')}">R$ 100,00</strong>:
+					levaremos <strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.valorTroco, 1, 'POINT', 2, 'COMMA')}">R$ 46,00</strong> de troco.</p>
+				<p th:if="${pedido.precisaTroco != null and !pedido.precisaTroco}">Você informou que não precisa de troco.</p>
+			</th:block>
+
+			<!-- Cartoes -->
+			<p th:if="${pedido.formaPagamento.name() == 'CARTAO_CREDITO' or pedido.formaPagamento.name() == 'CARTAO_DEBITO'}">
+				Pagamento no <span th:text="${#strings.toLowerCase(pedido.formaPagamento.descricao)}">cartão</span>
+				na entrega, pela maquininha.</p>
+		</section>
+
+		<div class="duas-colunas">
+
+			<section class="painel" aria-labelledby="itens-titulo">
+				<h2 id="itens-titulo">O que você pediu</h2>
+
+				<div class="resumo-linha" th:each="item : ${itens}">
+					<span>
+						<span th:text="${item.quantidade} + 'x ' + ${item.produto.nome}">2x Brownie</span>
+						<small th:if="${!#strings.isEmpty(item.personalizacao)}" th:text="${item.personalizacao}">Sabor: Oreo</small>
+					</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 20,00</span>
+				</div>
+
+				<div class="resumo-total">
+					<span>Total</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+				</div>
+			</section>
+
+			<section class="painel" aria-labelledby="entrega-titulo">
+				<h2 id="entrega-titulo">Entrega</h2>
+				<dl class="dados-pedido">
+					<dt>Nome</dt>
+					<dd th:text="${pedido.nomeCliente}">Ana</dd>
+					<dt>WhatsApp</dt>
+					<dd th:text="${pedido.telefone}">(84) 99999-9999</dd>
+					<dt>Rua</dt>
+					<dd th:text="${pedido.rua} + ', ' + ${pedido.numero}">Rua das Flores, 10</dd>
+					<dt>Bairro</dt>
+					<dd th:text="${pedido.bairro}">Centro</dd>
+					<dt th:if="${!#strings.isEmpty(pedido.cidade)}">Cidade</dt>
+					<dd th:if="${!#strings.isEmpty(pedido.cidade)}" th:text="${pedido.cidade}">Angicos</dd>
+					<dt th:if="${!#strings.isEmpty(pedido.cep)}">CEP</dt>
+					<dd th:if="${!#strings.isEmpty(pedido.cep)}" th:text="${pedido.cep}">59515-000</dd>
+					<dt th:if="${!#strings.isEmpty(pedido.complemento)}">Complemento</dt>
+					<dd th:if="${!#strings.isEmpty(pedido.complemento)}" th:text="${pedido.complemento}">Casa azul</dd>
+					<dt>Dia</dt>
+					<dd th:text="${#temporals.format(pedido.dataEntrega, 'dd/MM/yyyy')}">20/10/2026</dd>
+				</dl>
+			</section>
+
+		</div>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+
+	<script th:src="@{/js/copiar.js}" defer></script>
+</body>
+</html>

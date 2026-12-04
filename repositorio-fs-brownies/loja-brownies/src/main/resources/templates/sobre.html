@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Sobre nós')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+
+		<h1>Sobre nós</h1>
+		<p class="lead suave">Conheça o carinho que vai em cada brownie, em cada cesta e em cada embalagem.</p>
+
+		<figure class="sobre-imagem">
+			<img th:src="@{/img/sobre-nos.jpg}" width="813" height="792"
+				alt="A essência da Flavia Simone Brownies. O texto completo está logo abaixo, para leitores de tela.">
+		</figure>
+
+		<!-- texto da imagem, para quem usa leitor de tela (fica escondido na tela) -->
+		<div class="sr-only">
+			<h2>A essência da Flavia Simone Brownies</h2>
+			<p>Existem pessoas que fazem doces. Existem pessoas que montam cestas. E existem pessoas que
+				transformam pequenos gestos em lembranças que ficam para sempre.</p>
+			<p>Meu maior ingrediente nunca foi apenas o chocolate. É o cuidado. É o tempo dedicado para escolher
+				uma fita. É a preocupação com cada palavra escrita em um cartão. É o carinho ao preparar cada
+				embalagem.</p>
+			<p>Talvez algumas pessoas vejam apenas um brownie. Mas eu espero que quem receba um presente da
+				Flavia Simone Brownies leve muito mais do que isso: um abraço quando a distância apertar, um
+				"eu te amo" quando as palavras faltarem, um "parabéns" cheio de orgulho, um pedido de desculpas,
+				um recomeço, esperança.</p>
+			<p>Porque eu não quero vender apenas brownies. Quero entregar emoções cuidadosamente embrulhadas.
+				E acredito que esse é o verdadeiro valor de um presente.</p>
+			<p>Enquanto Deus me permitir, continuarei fazendo tudo com amor, carinho e gratidão. Porque a
+				Flavia Simone Brownies nasceu exatamente para isso: transformar sentimentos em lembranças
+				inesquecíveis.</p>
+		</div>
+
+		<section class="chamada-final" aria-labelledby="contato-titulo">
+			<h2 id="contato-titulo">Fale com a gente</h2>
+			<p>
+				WhatsApp: <a th:href="'https://wa.me/' + ${lojaWhatsapp}" th:text="${lojaWhatsappExibicao}">(84) 99999-9999</a><br>
+				Instagram: <a th:href="'https://instagram.com/' + ${lojaInstagram}" th:text="'@' + ${lojaInstagram}">@fsbrownie</a>
+			</p>
+			<div class="botoes botoes-centro">
+				<a class="btn btn-loja btn-grande" th:href="@{/loja}">Dê uma olhada em nossa loja</a>
+			</div>
+		</section>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

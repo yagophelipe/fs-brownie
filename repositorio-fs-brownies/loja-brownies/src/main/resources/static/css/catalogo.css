@@ -1,0 +1,22 @@
+/* =========================================================
+   FS Brownies - catalogo.css
+   Complemento do estilo.css: cestas (WhatsApp), sabores e avisos.
+   ========================================================= */
+
+.btn-whatsapp { background: #0f7a4d; border-color: #0f7a4d; color: #fff; }
+.btn-whatsapp:hover { background: #0b5f3b; border-color: #0b5f3b; color: #fff; }
+
+.aviso-preco {
+  margin: 0 0 1.4rem; padding: .9rem 1.1rem; max-width: 68ch;
+  background: var(--areia); border-left: 4px solid var(--dourado); border-radius: 0 6px 6px 0;
+}
+
+.foto img { transition: opacity .15s; }
+
+.trocar-foto summary { list-style: none; cursor: pointer; }
+.trocar-foto summary::-webkit-details-marker { display: none; }
+.trocar-foto[open] { flex-basis: 100%; }
+.trocar-foto form { margin-top: .6rem; padding: 1rem; }
+
+.aviso-carrinho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; }
+.aviso-carrinho .btn { margin: 0; }

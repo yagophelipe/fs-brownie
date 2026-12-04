@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Sabores')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<a class="voltar" th:href="@{/admin/produtos}">Voltar para os produtos</a>
+
+		<h1 th:text="'Sabores: ' + ${produto.nome}">Sabores: Brownie</h1>
+		<p class="suave">Na loja, o cliente escolhe o sabor numa caixinha e a <strong>foto do produto troca</strong>
+			para a foto do sabor escolhido. Sem foto no sabor, fica a foto do produto.</p>
+
+		<p class="aviso-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Mensagem de erro</p>
+		<p class="aviso-ok" role="status" th:if="${ok != null}" th:text="${ok}">Feito.</p>
+
+		<!-- novo sabor (o token CSRF tambem vai no endereco: formularios com arquivo precisam disso) -->
+		<form class="painel painel-estreito espaco-baixo"
+			th:action="@{/admin/produtos/{id}/sabores(id=${produto.id},${_csrf.parameterName}=${_csrf.token})}"
+			method="post" enctype="multipart/form-data">
+			<h2>Novo sabor</h2>
+
+			<div class="campo">
+				<label for="nome">Nome do sabor</label>
+				<input type="text" id="nome" name="nome" required maxlength="100" placeholder="Ex.: Oreo">
+			</div>
+
+			<div class="campo">
+				<label for="arquivo">Foto do sabor (do computador)</label>
+				<input type="file" id="arquivo" name="arquivo" accept="image/jpeg,image/png,image/webp,image/gif">
+				<p class="ajuda">JPG, PNG, WEBP ou GIF, de até 10 MB. Foto em pé (retrato) fica melhor.</p>
+			</div>
+
+			<div class="campo">
+				<label for="linkImagem">ou o link de uma imagem da internet</label>
+				<input type="url" id="linkImagem" name="linkImagem" maxlength="255" placeholder="https://...">
+			</div>
+
+			<button class="btn" type="submit">Adicionar sabor</button>
+		</form>
+
+		<div class="tabela-wrap" th:if="${!sabores.isEmpty()}">
+			<table class="tabela">
+				<thead>
+					<tr>
+						<th>Foto</th>
+						<th>Sabor</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="s : ${sabores}">
+						<td data-label="Foto">
+							<img class="miniatura" th:if="${!#strings.isEmpty(s.imagem)}" th:src="@{${s.imagem}}" alt="">
+							<span class="miniatura miniatura-vazia" th:if="${#strings.isEmpty(s.imagem)}" aria-label="Sem foto">🍫</span>
+						</td>
+						<td data-label="Sabor" th:text="${s.nome}">Oreo</td>
+						<td data-label="Ações">
+							<div class="acoes">
+
+								<details class="trocar-foto">
+									<summary class="btn btn-secundario btn-pequeno">Trocar foto</summary>
+									<form class="painel"
+										th:action="@{/admin/produtos/{id}/sabores/{sid}/foto(id=${produto.id},sid=${s.id},${_csrf.parameterName}=${_csrf.token})}"
+										method="post" enctype="multipart/form-data">
+										<div class="campo">
+											<label th:for="'arq-' + ${s.id}">Nova foto (do computador)</label>
+											<input type="file" th:id="'arq-' + ${s.id}" name="arquivo"
+												accept="image/jpeg,image/png,image/webp,image/gif">
+										</div>
+										<div class="campo">
+											<label th:for="'lnk-' + ${s.id}">ou link da internet</label>
+											<input type="url" th:id="'lnk-' + ${s.id}" name="linkImagem" maxlength="255" placeholder="https://...">
+										</div>
+										<div class="campo-check" th:if="${!#strings.isEmpty(s.imagem)}">
+											<input type="checkbox" th:id="'rem-' + ${s.id}" name="removerImagem">
+											<label th:for="'rem-' + ${s.id}">Remover a foto atual</label>
+										</div>
+										<button class="btn btn-pequeno" type="submit">Salvar foto</button>
+									</form>
+								</details>
+
+								<form th:action="@{/admin/produtos/{id}/sabores/{sid}/remover(id=${produto.id},sid=${s.id})}" method="post"
+									onsubmit="return confirm('Remover este sabor?')">
+									<button class="btn btn-perigo btn-pequeno" type="submit">Remover</button>
+								</form>
+
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="vazio" th:if="${sabores.isEmpty()}">
+			<h2>Nenhum sabor ainda</h2>
+			<p>Cadastre o primeiro sabor acima. Enquanto não houver sabores, o produto aparece normal na loja.</p>
+		</div>
+
+	</main>
+</body>
+</html>

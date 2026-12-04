@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Loja')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+
+		<!-- aparece uma vez, logo depois de adicionar um produto ao carrinho -->
+		<div class="aviso-ok aviso-carrinho" role="status" th:if="${adicionadoNome != null}">
+			<span><strong th:text="${adicionadoNome}">Brownie</strong> foi adicionado ao carrinho!</span>
+			<a class="btn btn-pequeno" th:href="@{/carrinho}">Ver carrinho</a>
+		</div>
+
+		<h1>Loja</h1>
+		<p class="suave">Todos os produtos que estão à venda. Escolha um para ver os detalhes e colocar no carrinho.</p>
+
+		<nav class="filtros" aria-label="Filtrar por categoria">
+			<a th:href="@{/loja}" th:classappend="${categoriaSelecionada == null} ? 'ativo'">Todos</a>
+			<a th:each="c : ${categorias}" th:href="@{/loja(categoria=${c.name()})}"
+				th:classappend="${c == categoriaSelecionada} ? 'ativo'" th:text="${c.nomeCurto}">Brownies</a>
+		</nav>
+
+		<!-- um grupo para cada categoria que tenha produtos -->
+		<section th:each="s : ${secoes}" th:attr="aria-labelledby='cat-' + ${s.key.name()}">
+			<div class="secao-topo secao-topo-compacta">
+				<h2 th:id="'cat-' + ${s.key.name()}" th:text="${s.key.descricao}">Brownies</h2>
+			</div>
+			<p class="aviso-preco" th:if="${s.key.precoSobConsulta}">O valor das cestas varia de acordo com o que você quiser
+				colocar nela. Escolha o modelo que mais gostou e combinamos os itens e o preço pelo WhatsApp.</p>
+			<div class="grade">
+				<th:block th:each="p : ${s.value}">
+					<article th:replace="~{fragmentos :: cardProduto(${p})}"></article>
+				</th:block>
+			</div>
+		</section>
+
+		<div class="vazio" th:if="${secoes.isEmpty()}">
+			<h2>Nada por aqui ainda</h2>
+			<p th:if="${categoriaSelecionada != null}"
+				th:text="'Ainda não temos produtos em ' + ${#strings.toLowerCase(categoriaSelecionada.descricao)} + '. Volte em breve!'">Volte em breve!</p>
+			<p th:if="${categoriaSelecionada == null}">Ainda não há produtos à venda. Volte em breve!</p>
+			<a class="btn" th:if="${categoriaSelecionada != null}" th:href="@{/loja}">Ver todos os produtos</a>
+		</div>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

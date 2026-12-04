@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Acesso negado')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+		<div class="vazio">
+			<h1>Acesso negado</h1>
+			<p>Você não tem permissão para abrir esta página, ou a sua sessão expirou.
+				Volte para a loja e tente de novo.</p>
+			<div class="botoes botoes-centro">
+				<a class="btn" th:href="@{/inicio}">Voltar ao início</a>
+				<a class="btn btn-secundario" th:href="@{/login}">Entrar com outra conta</a>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

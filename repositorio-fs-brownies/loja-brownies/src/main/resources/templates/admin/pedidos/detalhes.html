@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Pedido')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<h1 th:text="'Pedido ' + ${pedido.id}">Pedido 1</h1>
+
+		<nav th:replace="~{fragmentos :: adminMenu('pedidos')}"></nav>
+
+		<div class="duas-colunas">
+
+			<section class="painel" aria-labelledby="itens-titulo">
+				<h2 id="itens-titulo">Itens</h2>
+
+				<div class="resumo-linha" th:each="item : ${itens}">
+					<span>
+						<span th:text="${item.quantidade} + 'x ' + ${item.produto.nome}">2x Brownie</span>
+						<small th:if="${!#strings.isEmpty(item.personalizacao)}" th:text="${item.personalizacao}">Sabor: Oreo</small>
+					</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 20,00</span>
+				</div>
+
+				<div class="resumo-total">
+					<span>Total</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+				</div>
+			</section>
+
+			<div>
+				<section class="painel espaco-baixo" aria-labelledby="cliente-titulo">
+					<h2 id="cliente-titulo">Cliente e entrega</h2>
+					<dl class="dados-pedido">
+						<dt>Nome</dt>
+						<dd th:text="${pedido.nomeCliente}">Ana</dd>
+						<dt>WhatsApp</dt>
+						<dd th:text="${pedido.telefone}">(84) 99999-9999</dd>
+						<dt>Rua</dt>
+						<dd th:text="${pedido.rua} + ', ' + ${pedido.numero}">Rua das Flores, 10</dd>
+						<dt>Bairro</dt>
+						<dd th:text="${pedido.bairro}">Centro</dd>
+						<dt th:if="${!#strings.isEmpty(pedido.cidade)}">Cidade</dt>
+						<dd th:if="${!#strings.isEmpty(pedido.cidade)}" th:text="${pedido.cidade}">Angicos</dd>
+						<dt th:if="${!#strings.isEmpty(pedido.cep)}">CEP</dt>
+						<dd th:if="${!#strings.isEmpty(pedido.cep)}" th:text="${pedido.cep}">59515-000</dd>
+						<dt th:if="${!#strings.isEmpty(pedido.complemento)}">Complemento</dt>
+						<dd th:if="${!#strings.isEmpty(pedido.complemento)}" th:text="${pedido.complemento}">Casa azul</dd>
+						<dt>Entrega</dt>
+						<dd th:text="${#temporals.format(pedido.dataEntrega, 'dd/MM/yyyy')}">20/10/2026</dd>
+						<dt>Feito em</dt>
+						<dd th:text="${#temporals.format(pedido.dataHora, 'dd/MM/yyyy HH:mm')}">15/10/2026 14:30</dd>
+						<dt>Pagamento</dt>
+						<dd th:text="${pedido.formaPagamento != null} ? ${pedido.formaPagamento.descricao} : 'Não informado'">Pix</dd>
+						<dt th:if="${pedido.precisaTroco != null}">Troco</dt>
+						<dd th:if="${pedido.precisaTroco != null and !pedido.precisaTroco}">Não precisa de troco</dd>
+						<dd th:if="${pedido.precisaTroco != null and pedido.precisaTroco and pedido.valorTroco != null}"
+							th:text="'Levar R$ ' + ${#numbers.formatDecimal(pedido.valorTroco, 1, 'POINT', 2, 'COMMA')} + ' de troco (nota de R$ ' + ${#numbers.formatDecimal(pedido.trocoPara, 1, 'POINT', 2, 'COMMA')} + ')'">Levar R$ 46,00 de troco</dd>
+						<dt th:if="${!#strings.isEmpty(pedido.observacoes)}">Observações</dt>
+						<dd th:if="${!#strings.isEmpty(pedido.observacoes)}" th:text="${pedido.observacoes}">Sem nozes</dd>
+					</dl>
+
+					<!-- abre o WhatsApp com a mensagem pronta; basta apertar enviar -->
+					<div class="botoes" th:if="${pedido.whatsappNumero != null}"
+						th:with="waUrl='https://wa.me/' + ${pedido.whatsappNumero}, aviso='Olá ' + ${pedido.nomeCliente} + '! Recebemos o seu pedido na FS Brownies. Em breve entraremos em contato para confirmar a entrega. Obrigada!'">
+						<a class="btn" target="_blank" rel="noopener" th:href="@{${waUrl}(text=${aviso})}">Avisar o cliente no WhatsApp</a>
+					</div>
+				</section>
+
+				<section class="painel" aria-labelledby="status-titulo">
+					<h2 id="status-titulo">Status</h2>
+					<p>
+						<span class="selo" th:classappend="'status-' + ${#strings.toLowerCase(pedido.status.name())}"
+							th:text="${pedido.status.descricao}">Pendente</span>
+					</p>
+					<form th:action="@{/admin/pedidos/{id}/status(id=${pedido.id})}" method="post">
+						<div class="campo">
+							<label for="status">Alterar para</label>
+							<select id="status" name="status">
+								<option th:each="s : ${todosStatus}" th:value="${s}" th:text="${s.descricao}"
+									th:selected="${s == pedido.status}">Pendente</option>
+							</select>
+						</div>
+						<button class="btn" type="submit">Salvar status</button>
+					</form>
+				</section>
+			</div>
+
+		</div>
+
+	</main>
+</body>
+</html>

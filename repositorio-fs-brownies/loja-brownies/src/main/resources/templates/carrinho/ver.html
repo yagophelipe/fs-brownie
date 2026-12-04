@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Carrinho')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+
+		<h1>Seu carrinho</h1>
+
+		<div class="vazio" th:if="${itens.isEmpty()}">
+			<h2>Seu carrinho está vazio</h2>
+			<p>Escolha brownies ou copos da felicidade para começar o pedido.</p>
+			<a class="btn btn-loja" th:href="@{/loja}">Ver a loja</a>
+		</div>
+
+		<th:block th:if="${!itens.isEmpty()}">
+
+			<div class="tabela-wrap">
+				<table class="tabela">
+					<thead>
+						<tr>
+							<th>Produto</th>
+							<th class="num">Preço</th>
+							<th>Quantidade</th>
+							<th class="num">Subtotal</th>
+							<th><span class="sr-only">Remover</span></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="item, st : ${itens}">
+							<td data-label="Produto">
+								<div>
+									<a th:href="@{/loja/{id}(id=${item.produtoId})}" th:text="${item.nome}">Brownie</a>
+									<div class="personalizacao" th:if="${!#strings.isEmpty(item.personalizacao)}"
+										th:text="${item.personalizacao}">Sabor: Oreo</div>
+								</div>
+							</td>
+							<td data-label="Preço" class="num" th:text="'R$ ' + ${#numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}">R$ 10,00</td>
+							<td data-label="Quantidade">
+								<form class="qtd-form" th:action="@{/carrinho/atualizar/{i}(i=${st.index})}" method="post">
+									<input class="qtd-auto" type="number" name="quantidade" th:value="${item.quantidade}"
+										min="1" max="99" required th:attr="aria-label='Quantidade de ' + ${item.nome}">
+									<!-- sem JavaScript o botao aparece; com JavaScript o carrinho atualiza sozinho -->
+									<noscript><button class="btn btn-secundario btn-pequeno" type="submit">Atualizar</button></noscript>
+								</form>
+							</td>
+							<td data-label="Subtotal" class="num" th:text="'R$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 20,00</td>
+							<td data-label="">
+								<form th:action="@{/carrinho/remover/{i}(i=${st.index})}" method="post">
+									<button class="btn btn-secundario btn-pequeno" type="submit">Remover</button>
+								</form>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="carrinho-rodape">
+				<form th:action="@{/carrinho/limpar}" method="post">
+					<button class="btn btn-secundario btn-pequeno" type="submit">Esvaziar carrinho</button>
+				</form>
+				<div class="resumo-total">
+					<span>Total</span>
+					<span th:text="'R$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+				</div>
+			</div>
+
+			<div class="botoes">
+				<a class="btn btn-secundario" th:href="@{/loja}">Continuar comprando</a>
+				<a class="btn" th:href="@{/pedidos/finalizar}">Informar entrega</a>
+			</div>
+
+		</th:block>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+
+	<script>
+		// atualiza o carrinho sozinho sempre que a quantidade muda
+		document.querySelectorAll('.qtd-auto').forEach(function (campo) {
+			campo.addEventListener('change', function () {
+				if (campo.value === '') { return; }
+				if (campo.form.requestSubmit) { campo.form.requestSubmit(); } else { campo.form.submit(); }
+			});
+		});
+	</script>
+</body>
+</html>

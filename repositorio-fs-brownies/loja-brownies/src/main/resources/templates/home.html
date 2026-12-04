@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Brownies, copos da felicidade e cestas')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<main class="container">
+
+		<section class="hero">
+			<div>
+				<h1>Brownies e doces feitos com carinho para adoçar o seu dia.</h1>
+				<p class="lead">Brownies, copos da felicidade e cestas personalizadas.
+					Escolha, personalize do seu jeito e marque o dia da entrega.</p>
+				<div class="hero-acoes">
+					<a class="btn btn-loja btn-grande" th:href="@{/loja}">Ir para a loja</a>
+					<a class="btn btn-secundario btn-grande" th:href="@{/loja(categoria='CESTA')}">Montar minha cesta</a>
+				</div>
+			</div>
+			<figure class="hero-foto">
+				<img th:src="@{/img/produtos/cesta-parabens.jpg}"
+					alt="Cesta com brownies, biscoitos e geleia, laço de cetim e balão de Parabéns">
+			</figure>
+		</section>
+
+		<section aria-labelledby="como-pedir">
+			<h2 id="como-pedir">Como pedir</h2>
+			<ol class="passos">
+				<li>
+					<h3>Escolha</h3>
+					<p>Veja os brownies, os copos da felicidade e as cestas. Brownies e copos vão para o carrinho.</p>
+				</li>
+				<li>
+					<h3>Personalize</h3>
+					<p>Nos brownies, escolha o sabor. Nas cestas, conte pelo WhatsApp o que você quer e combinamos os itens e o preço.</p>
+				</li>
+				<li>
+					<h3>Receba</h3>
+					<p>Informe o endereço, o dia da entrega e escolha como pagar: Pix, dinheiro ou cartão.</p>
+				</li>
+			</ol>
+		</section>
+
+		<!-- Apresentacao dos produtos (SEM preco). Cada um leva para a loja. -->
+		<section th:each="s : ${secoes}">
+			<div class="secao-topo">
+				<h2 th:text="${s.key.descricao}">Brownies</h2>
+			</div>
+			<div class="grade">
+				<th:block th:each="p : ${s.value}">
+					<article th:replace="~{fragmentos :: cardApresentacao(${p})}"></article>
+				</th:block>
+			</div>
+			<!-- embaixo e a esquerda dos produtos -->
+			<div class="secao-rodape">
+				<a class="btn btn-loja" th:href="@{/loja(categoria=${s.key.name()})}"
+					th:text="'Ver ' + ${#strings.toLowerCase(s.key.descricao)} + ' na loja'">Ver brownies na loja</a>
+			</div>
+		</section>
+
+		<!-- Final da pagina -->
+		<section class="chamada-final" aria-labelledby="chamada-titulo">
+			<h2 id="chamada-titulo">Vamos adoçar o seu dia?</h2>
+			<div class="botoes botoes-centro">
+				<a class="btn btn-loja btn-grande" th:href="@{/loja}">Dê uma olhada em nossa loja</a>
+				<a class="btn btn-secundario btn-grande" th:href="@{/sobre}">Conhecer sobre nós</a>
+			</div>
+		</section>
+
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>

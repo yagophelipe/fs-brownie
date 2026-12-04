@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Criar conta')}"></head>
+<body class="acesso">
+
+	<main class="acesso-conteudo">
+
+		<a th:href="@{/inicio}" aria-label="Voltar para a loja">
+			<img class="acesso-logo" th:src="@{/img/logo-fs-brownies.jpg}" width="120" height="120" alt="FS Brownies">
+		</a>
+
+		<section class="painel acesso-painel" aria-labelledby="titulo">
+			<h1 id="titulo">Criar conta</h1>
+			<p class="suave" th:text="${noPedido} ? 'Depois de criar a conta, é só entrar para enviar o pedido.' : 'Leva menos de um minuto.'">Leva menos de um minuto.</p>
+
+			<p class="aviso-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Mensagem de erro</p>
+
+			<form th:action="@{/cadastro}" method="post">
+				<input type="hidden" name="destino" value="pedido" th:if="${noPedido}">
+
+				<div class="campo">
+					<label for="nome">Seu nome</label>
+					<input type="text" id="nome" name="nome" th:value="${nome}" required maxlength="100" autocomplete="name">
+				</div>
+
+				<div class="campo">
+					<label for="email">E-mail</label>
+					<input type="email" id="email" name="email" th:value="${email}" required maxlength="150" autocomplete="email">
+				</div>
+
+				<div class="campo">
+					<label for="senha">Senha</label>
+					<input type="password" id="senha" name="senha" required minlength="8" maxlength="72" autocomplete="new-password">
+					<p class="ajuda">Pelo menos 8 caracteres.</p>
+				</div>
+
+				<div class="campo">
+					<label for="confirmarSenha">Repita a senha</label>
+					<input type="password" id="confirmarSenha" name="confirmarSenha" required minlength="8" maxlength="72" autocomplete="new-password">
+				</div>
+
+				<button class="btn btn-bloco" type="submit">Criar conta</button>
+			</form>
+
+			<p class="acesso-links">Já tem conta?
+				<a th:href="${noPedido} ? @{/login(pedido='')} : @{/login}">Entrar</a></p>
+
+			<div class="divisor"><span>ou</span></div>
+
+			<a class="btn btn-secundario btn-bloco"
+				th:href="${noPedido} ? @{/pedidos/convidado} : @{/inicio}"
+				th:text="${noPedido} ? 'Continuar sem cadastro' : 'Voltar para a loja'">Continuar sem cadastro</a>
+		</section>
+
+	</main>
+
+</body>
+</html>

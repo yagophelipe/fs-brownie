@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<!-- Pedacos reutilizados em todas as paginas -->
+
+<!-- <head> padrao: uso -> <head th:replace="~{fragmentos :: cabecalho('Titulo da pagina')}"></head> -->
+<head th:fragment="cabecalho(titulo)">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f3ea">
+<title th:text="${titulo} + ' - FS Brownies'">FS Brownies</title>
+<link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Figtree:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/estilo.css}">
+<link rel="stylesheet" th:href="@{/css/catalogo.css}">
+<script>
+	// marca que ha JavaScript (o menu de celular so vira "sanduiche" se houver) e liga o botao Menu
+	document.documentElement.classList.add('js');
+	document.addEventListener('click', function (evento) {
+		var botao = evento.target.closest ? evento.target.closest('.menu-botao') : null;
+		if (!botao) { return; }
+		var aberto = botao.closest('.nav').classList.toggle('aberto');
+		botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+	});
+</script>
+</head>
+
+<body>
+
+	<!-- Rodape: uso -> <footer th:replace="~{fragmentos :: rodape}"></footer> -->
+	<footer th:fragment="rodape" class="rodape">
+		<div class="container">
+			<div>
+				<p class="rodape-marca">FS Brownies</p>
+				<p>Brownies, copos da felicidade e cestas personalizadas, feitos por Flávia Simone.</p>
+			</div>
+			<div>
+				<p><strong>Fale com a gente</strong></p>
+				<p>WhatsApp: <a th:href="'https://wa.me/' + ${lojaWhatsapp}" th:text="${lojaWhatsappExibicao}">(84) 99999-9999</a></p>
+				<p>Instagram: <a th:href="'https://instagram.com/' + ${lojaInstagram}" th:text="'@' + ${lojaInstagram}">@fsbrownie</a></p>
+			</div>
+			<p class="rodape-direitos">
+				<span th:text="'© ' + ${#temporals.year(#temporals.createNow())} + ' FS Brownies. Todos os direitos reservados.'">© 2026 FS Brownies.</span>
+				<a th:if="${ehAdmin}" th:href="@{/admin/produtos}">Painel da loja</a>
+			</p>
+		</div>
+	</footer>
+
+	<!-- Card de produto da LOJA: uso -> <article th:replace="~{fragmentos :: cardProduto(${p})}"></article> -->
+	<article th:fragment="cardProduto(p)" class="card-produto">
+		<a class="foto" th:href="@{/loja/{id}(id=${p.id})}" th:attr="aria-label=${p.nome}">
+			<img th:if="${!#strings.isEmpty(p.imagem)}" th:src="@{${p.imagem}}" th:alt="${p.nome}" loading="lazy">
+			<span class="icone" th:if="${#strings.isEmpty(p.imagem)}" th:text="${p.categoria.icone}" aria-hidden="true">🍫</span>
+			<!-- cestas nao mostram preco: o valor varia e e combinado pelo WhatsApp -->
+			<span class="etiqueta" th:unless="${p.categoria.precoSobConsulta}"
+				th:text="'R$ ' + ${#numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}">R$ 12,00</span>
+		</a>
+		<div class="card-corpo">
+			<span class="categoria" th:text="${p.categoria.descricao}">Brownies</span>
+			<h3><a th:href="@{/loja/{id}(id=${p.id})}" th:text="${p.nome}">Brownie</a></h3>
+			<p class="card-desc" th:text="${p.descricao}">Descrição</p>
+
+			<!-- cestas: pedir pelo WhatsApp -->
+			<a class="btn btn-whatsapp btn-bloco" target="_blank" rel="noopener" th:if="${p.categoria.precoSobConsulta}"
+				th:with="waUrl='https://wa.me/' + ${lojaWhatsapp}, waTexto='Olá! Vi a ' + ${p.nome} + ' no site e quero pedir uma cesta. Podemos conversar sobre os itens e o valor?'"
+				th:href="@{${waUrl}(text=${waTexto})}">Pedir pelo WhatsApp</a>
+
+			<!-- brownie com sabores: escolher o sabor -->
+			<a class="btn btn-pequeno btn-bloco" th:if="${!p.categoria.precoSobConsulta and !p.listaSabores.isEmpty()}"
+				th:href="@{/loja/{id}(id=${p.id})}">Escolher o sabor</a>
+
+			<!-- demais produtos -->
+			<a class="btn btn-pequeno btn-bloco" th:if="${!p.categoria.precoSobConsulta and p.listaSabores.isEmpty()}"
+				th:href="@{/loja/{id}(id=${p.id})}"
+				th:text="${p.permitePersonalizacao} ? 'Personalizar e pedir' : 'Ver detalhes'">Ver detalhes</a>
+		</div>
+	</article>
+
+	<!-- Card de apresentacao, SEM preco (pagina inicial): uso -> <article th:replace="~{fragmentos :: cardApresentacao(${p})}"></article> -->
+	<article th:fragment="cardApresentacao(p)" class="card-produto">
+		<a class="foto" th:href="@{/loja/{id}(id=${p.id})}" th:attr="aria-label=${p.nome}">
+			<img th:if="${!#strings.isEmpty(p.imagem)}" th:src="@{${p.imagem}}" th:alt="${p.nome}" loading="lazy">
+			<span class="icone" th:if="${#strings.isEmpty(p.imagem)}" th:text="${p.categoria.icone}" aria-hidden="true">🍫</span>
+		</a>
+		<div class="card-corpo">
+			<span class="categoria" th:text="${p.categoria.descricao}">Brownies</span>
+			<h3><a th:href="@{/loja/{id}(id=${p.id})}" th:text="${p.nome}">Brownie</a></h3>
+			<p class="card-desc" th:text="${p.descricao}">Descrição</p>
+			<a class="btn btn-loja btn-bloco" th:href="@{/loja/{id}(id=${p.id})}"
+				th:attr="aria-label='Ver ' + ${p.nome} + ' na loja'">Ver na loja</a>
+		</div>
+	</article>
+
+	<!-- Cabecalho do PAINEL: so "Painel" e "Sair".
+	     Uso -> <header th:replace="~{fragmentos :: adminTopo}"></header> -->
+	<header th:fragment="adminTopo" class="nav nav-admin">
+		<div class="container nav-interno">
+			<a class="marca" th:href="@{/admin/produtos}">FS Brownies</a>
+			<ul>
+				<li><a class="atual" th:href="@{/admin/produtos}" aria-current="page">Painel</a></li>
+				<li>
+					<form class="form-sair" th:action="@{/logout}" method="post">
+						<button class="link-botao" type="submit">Sair</button>
+					</form>
+				</li>
+			</ul>
+		</div>
+	</header>
+
+	<!-- Sub-menu do painel: uso -> <nav th:replace="~{fragmentos :: adminMenu('produtos')}"></nav> -->
+	<nav th:fragment="adminMenu(ativo)" class="filtros" aria-label="Painel da loja">
+		<a th:href="@{/admin/produtos}" th:classappend="${ativo == 'produtos'} ? 'ativo'">Produtos</a>
+		<a th:href="@{/admin/pedidos}" th:classappend="${ativo == 'pedidos'} ? 'ativo'">Pedidos</a>
+	</nav>
+
+</body>
+</html>

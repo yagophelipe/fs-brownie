@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Entrar')}"></head>
+<body class="acesso">
+
+	<main class="acesso-conteudo">
+
+		<a th:href="@{/inicio}" aria-label="Voltar para a loja">
+			<img class="acesso-logo" th:src="@{/img/logo-fs-brownies.jpg}" width="120" height="120" alt="FS Brownies">
+		</a>
+
+		<section class="painel acesso-painel" aria-labelledby="titulo">
+
+			<!-- quem vem do carrinho (/login?pedido) -->
+			<th:block th:if="${noPedido}">
+				<h1 id="titulo">Quase lá!</h1>
+				<p class="suave">Para enviar o seu pedido, entre na sua conta ou crie uma.
+					Se preferir, continue sem cadastro.</p>
+			</th:block>
+			<th:block th:if="${!noPedido}">
+				<h1 id="titulo">Entrar</h1>
+				<p class="suave">Use o seu e-mail e a sua senha.</p>
+			</th:block>
+
+			<p class="aviso-erro" role="alert" th:if="${param.erro != null}">E-mail ou senha incorretos.</p>
+			<p class="aviso-ok" role="status" th:if="${param.cadastrado != null}">Conta criada! Agora é só entrar.</p>
+
+			<form th:action="@{/login}" method="post">
+				<input type="hidden" name="destino" value="pedido" th:if="${noPedido}">
+
+				<div class="campo">
+					<label for="email">E-mail</label>
+					<input type="email" id="email" name="email" required maxlength="150" autocomplete="email">
+				</div>
+
+				<div class="campo">
+					<label for="senha">Senha</label>
+					<input type="password" id="senha" name="senha" required autocomplete="current-password">
+				</div>
+
+				<button class="btn btn-bloco" type="submit">Entrar</button>
+			</form>
+
+			<p class="acesso-links">Ainda não tem conta?
+				<a th:href="${noPedido} ? @{/cadastro(pedido='')} : @{/cadastro}">Criar conta</a></p>
+
+			<div class="divisor"><span>ou</span></div>
+
+			<a class="btn btn-secundario btn-bloco"
+				th:href="${noPedido} ? @{/pedidos/convidado} : @{/inicio}"
+				th:text="${noPedido} ? 'Continuar sem cadastro' : 'Voltar para a loja'">Continuar sem cadastro</a>
+			<p class="ajuda acesso-links" th:if="${noPedido}">Você pode enviar o pedido sem criar uma conta.</p>
+		</section>
+
+	</main>
+
+</body>
+</html>
