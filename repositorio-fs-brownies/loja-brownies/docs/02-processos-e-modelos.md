@@ -80,7 +80,6 @@ O quadro tem 26 tarefas: 20 concluídas, 2 em andamento e 4 a fazer (cerca de 77
 
 ![Diagrama de casos de uso](img/casos-de-uso.png)
 
-*Diagrama gerado com auxílio do Claude (IA da Anthropic) a partir do código do projeto e revisado pela equipe.*
 
 Escolhemos o diagrama de casos de uso porque ele mostra de um jeito fácil quem usa o sistema e o que cada um pode fazer.
 
