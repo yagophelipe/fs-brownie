@@ -1,5 +1,7 @@
 # Tarefas do quadro Kanban
 
+O andamento atualizado de cada tarefa está nas [issues do repositório](https://github.com/yagophelipe/fs-brownie/issues?q=is%3Aissue).
+
 ## Concluído
 - [x] Levantar os requisitos com a dona da marca — Willian Kauan (Planejamento)
 - [x] Escrever o documento de requisitos (1ª entrega) — Willian Kauan (Planejamento)
@@ -21,13 +23,13 @@
 - [x] Segurança do painel administrativo — Yago Phelipe (Incremento 4 – Integrações)
 - [x] Deixar o site responsivo — Rivair Medeiros (Incremento 4 – Integrações)
 - [x] Testar o site no celular e no computador — Rivair Medeiros (Testes)
+- [x] Diagrama de arquitetura (3ª entrega) — Willian Kauan (Documentação PDS)
+- [x] Juntar toda a documentação no GitHub (README e pasta docs) — José Mércio (Documentação PDS)
 
 ## Em andamento
 - [ ] Montar o quadro Kanban e escrever a 2ª entrega — José Mércio (Documentação PDS)
 - [ ] Diagrama UML de casos de uso e explicação — Rivair Medeiros (Documentação PDS)
 
 ## A fazer
-- [ ] Diagrama de arquitetura (3ª entrega) — Willian Kauan (Documentação PDS)
-- [ ] Juntar toda a documentação no GitHub (README e pasta docs) — José Mércio (Documentação PDS)
 - [ ] Testes finais e correções no código — Yago Phelipe (Código final)
 - [ ] Preparar a apresentação final — Rivair Medeiros (Apresentação)
