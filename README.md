@@ -9,16 +9,23 @@ IFRN – Curso Técnico Integrado em Informática – Programação para Interne
 |---|---|
 | 1ª – Requisitos | [docs/01-requisitos.md](docs/01-requisitos.md) |
 | 2ª – Processos e modelos (Kanban e casos de uso) | [docs/02-processos-e-modelos.md](docs/02-processos-e-modelos.md) |
-| Quadro Kanban | aba **Projects** deste repositório |
+| 3ª – Arquitetura do sistema | [docs/03-arquitetura.md](docs/03-arquitetura.md) |
+| Quadro Kanban | aba **Projects** deste repositório e as [issues](https://github.com/yagophelipe/fs-brownie/issues?q=is%3Aissue) (lista em [docs/kanban-tarefas.md](docs/kanban-tarefas.md)) |
+
+### Arquitetura em resumo
+
+![Arquitetura](docs/img/arquitetura.png)
+
+Padrão **MVC em camadas**: páginas no navegador → Spring Boot (Spring Security, controllers, templates Thymeleaf, serviços, repositórios JPA) → banco MySQL. Detalhes na [3ª entrega](docs/03-arquitetura.md).
 
 Brownies, copos da felicidade e cestas personalizadas da Flávia Simone.
 Java 17, Spring Boot 3, Spring Data JPA, Spring Security, **MySQL**, Thymeleaf, HTML, CSS e JavaScript.
 
 ## Como abrir no Eclipse
 
-1. Descompacte o zip (o Eclipse não abre `.zip` direto).
+1. Baixe o projeto: botão **Code → Download ZIP** (e descompacte) ou `git clone https://github.com/yagophelipe/fs-brownie`.
 2. **File → Import → Maven → Existing Maven Projects**.
-3. Em **Root Directory**, escolha a pasta `loja-brownies` (a que tem o `pom.xml`) → **Finish**.
+3. Em **Root Directory**, escolha a pasta do projeto (a que tem o `pom.xml`) → **Finish**.
 4. Espere o download das dependências. Se sobrar erro vermelho: botão direito no projeto →
    **Maven → Update Project** (Alt+F5).
 5. Deixe o **MySQL** ligado e rode `LojaApplication` (**Run As → Spring Boot App** ou **Java Application**).
