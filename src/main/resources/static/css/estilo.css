@@ -539,3 +539,15 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   * { transition: none !important; }
   .splash-logo, .splash-texto, .splash .btn, .telinha-troco { animation: none; }
 }
+
+/* ---------- LGPD: aviso nos formularios e pagina da Politica de Privacidade ---------- */
+.aviso-lgpd { font-size: .9rem; color: var(--suave); margin: .5rem 0 1rem; }
+.texto-legal { max-width: 760px; }
+.texto-legal h2 { font-size: 1.25rem; margin-top: 2rem; }
+.texto-legal ul { padding-left: 1.2rem; }
+.texto-legal li { margin-bottom: .4rem; }
+.rodape-direitos a { margin-left: 1rem; }
+
+/* ---------- Painel: aviso de produtos com informacao provisoria ---------- */
+.aviso-painel { background: #fff6dd; border: 1px solid #e3c46b; border-radius: 6px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.aviso-painel ul { margin: .4rem 0 0; padding-left: 1.2rem; }

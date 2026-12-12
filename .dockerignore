@@ -1,0 +1,11 @@
+target/
+uploads/
+.git/
+.github/
+docs/
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml

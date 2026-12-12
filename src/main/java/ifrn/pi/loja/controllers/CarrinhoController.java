@@ -56,6 +56,10 @@ public class CarrinhoController {
 		}
 
 		String texto = personalizacao == null ? "" : personalizacao.trim();
+		// o banco guarda ate 1000 letras na personalizacao (o sabor tambem entra nela)
+		if (texto.length() > 800) {
+			texto = texto.substring(0, 800);
+		}
 		String nomeNoAviso = produto.getNome();
 
 		// produto com sabores: o cliente precisa escolher um dos sabores cadastrados

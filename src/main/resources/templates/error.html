@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<!-- Pagina de erro do site (o Spring usa esta tela no lugar da "Whitelabel Error Page").
+     Nao usa o menu da loja para funcionar mesmo quando algo deu errado. -->
+<head th:replace="~{fragmentos :: cabecalho('Ops!')}"></head>
+<body>
+	<nav class="nav" aria-label="Menu principal">
+		<div class="container nav-interno">
+			<a class="marca" th:href="@{/inicio}">FS Brownies</a>
+		</div>
+	</nav>
+
+	<main class="container">
+		<div class="vazio">
+			<!-- 404: pagina que nao existe -->
+			<th:block th:if="${status == 404}">
+				<h1>Página não encontrada</h1>
+				<p>Este endereço não existe ou o produto saiu da loja.
+					Dê uma olhada nos nossos brownies, copos e cestas.</p>
+			</th:block>
+
+			<!-- 403: sem permissao -->
+			<th:block th:if="${status == 403}">
+				<h1>Acesso negado</h1>
+				<p>Você não tem permissão para abrir esta página, ou a sua sessão expirou.</p>
+			</th:block>
+
+			<!-- 413: arquivo grande demais -->
+			<th:block th:if="${status == 413}">
+				<h1>Arquivo grande demais</h1>
+				<p>Escolha uma imagem de até 10 MB e tente de novo.</p>
+			</th:block>
+
+			<!-- qualquer outro erro -->
+			<th:block th:unless="${status == 404 or status == 403 or status == 413}">
+				<h1>Ops! Algo deu errado</h1>
+				<p>Não conseguimos abrir esta página agora. Tente de novo em alguns instantes.
+					Se você estava fazendo um pedido, confira o carrinho antes de enviar de novo.</p>
+			</th:block>
+
+			<div class="botoes botoes-centro">
+				<a class="btn" th:href="@{/loja}">Ir para a loja</a>
+				<a class="btn btn-secundario" th:href="@{/inicio}">Voltar ao início</a>
+			</div>
+		</div>
+	</main>
+</body>
+</html>

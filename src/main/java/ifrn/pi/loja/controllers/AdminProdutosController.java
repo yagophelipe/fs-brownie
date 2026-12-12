@@ -55,8 +55,13 @@ public class AdminProdutosController {
 	@GetMapping
 	public ModelAndView listar() {
 
+		List<Produto> produtos = produtoRepo.findAll(Sort.by("nome"));
+
 		ModelAndView mv = new ModelAndView("admin/produtos/lista");
-		mv.addObject("produtos", produtoRepo.findAll(Sort.by("nome")));
+		mv.addObject("produtos", produtos);
+		// produtos do catalogo inicial que ainda estao com o nome provisorio (aparecem num aviso no topo)
+		mv.addObject("nomesProvisorios", produtos.stream()
+				.filter(p -> p.getNome() != null && p.getNome().contains("(nome a definir)")).toList());
 		return mv;
 
 	}
@@ -95,6 +100,18 @@ public class AdminProdutosController {
 		if (semNome || semPreco || produto.getCategoria() == null) {
 			return formComErro(produto,
 					"Preencha o nome, a categoria e um preço maior que zero (as cestas não precisam de preço).");
+		}
+
+		// o banco guarda no maximo 255 letras no nome e 1000 na descricao
+		produto.setNome(produto.getNome().trim());
+		if (produto.getNome().length() > 255) {
+			return formComErro(produto, "O nome do produto pode ter no máximo 255 letras.");
+		}
+		if (produto.getDescricao() != null && produto.getDescricao().length() > 1000) {
+			return formComErro(produto, "A descrição pode ter no máximo 1000 letras.");
+		}
+		if (produto.getPreco() != null && produto.getPreco().compareTo(new BigDecimal("100000")) >= 0) {
+			return formComErro(produto, "Confira o preço: ele está alto demais.");
 		}
 
 		String novaImagem;

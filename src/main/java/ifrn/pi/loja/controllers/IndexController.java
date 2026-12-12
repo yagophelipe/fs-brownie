@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.servlet.ModelAndView;
@@ -19,6 +20,10 @@ public class IndexController {
 	@Autowired
 	private ProdutoRepository produtoRepo;
 
+	// e-mail de contato da loja (opcional) mostrado na Politica de Privacidade
+	@Value("${loja.email-contato:}")
+	private String emailContato;
+
 	// Primeira pagina: mostra a logo antes de abrir a loja
 	@GetMapping("/")
 	public String abertura() {
@@ -29,6 +34,14 @@ public class IndexController {
 	@GetMapping("/sobre")
 	public String sobre() {
 		return "sobre";
+	}
+
+	// Politica de Privacidade (LGPD): quais dados a loja guarda, para que e como pedir acesso ou exclusao
+	@GetMapping("/privacidade")
+	public ModelAndView privacidade() {
+		ModelAndView mv = new ModelAndView("privacidade");
+		mv.addObject("emailContato", emailContato == null || emailContato.isBlank() ? null : emailContato.trim());
+		return mv;
 	}
 
 	// Pagina inicial da loja: apresenta os produtos (sem preco), uma vitrine por categoria
