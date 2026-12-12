@@ -42,6 +42,7 @@
 			</div>
 			<p class="rodape-direitos">
 				<span th:text="'© ' + ${#temporals.year(#temporals.createNow())} + ' FS Brownies. Todos os direitos reservados.'">© 2026 FS Brownies.</span>
+				<a th:href="@{/privacidade}">Política de Privacidade</a>
 				<a th:if="${ehAdmin}" th:href="@{/admin/produtos}">Painel da loja</a>
 			</p>
 		</div>

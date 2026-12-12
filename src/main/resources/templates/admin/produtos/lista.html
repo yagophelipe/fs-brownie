@@ -15,6 +15,18 @@
 
 		<p class="aviso-erro" role="alert" th:if="${param.imagemGrande != null}">A imagem é grande demais. Escolha uma de até 10 MB.</p>
 
+		<!-- catalogo inicial: lembra a dona de trocar os nomes provisorios e os precos de exemplo -->
+		<div class="aviso-painel" th:if="${!nomesProvisorios.isEmpty()}">
+			<strong>Antes de divulgar a loja:</strong> estes produtos ainda estão com o nome provisório.
+			Clique no nome e coloque o nome certo. Confira também os preços: os do catálogo inicial
+			(R$ 10,00 nos brownies e R$ 12,00 nos copos) são só de exemplo.
+			<ul>
+				<li th:each="p : ${nomesProvisorios}">
+					<a th:href="@{/admin/produtos/{id}/selecionar(id=${p.id})}" th:text="${p.nome}">Copo (nome a definir)</a>
+				</li>
+			</ul>
+		</div>
+
 		<div class="tabela-wrap" th:if="${!produtos.isEmpty()}">
 			<table class="tabela">
 				<thead>

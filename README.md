@@ -34,18 +34,28 @@ Java 17, Spring Boot 3, Spring Data JPA, Spring Security, **MySQL**, Thymeleaf, 
 Se você copiar arquivos para dentro do projeto pelo Windows, faça **Refresh (F5)** no projeto e
 **Project → Clean** antes de rodar, senão o Eclipse não enxerga fotos e telas novas.
 
-## Configuração (`src/main/resources/application.properties`)
+## Configuração
 
-| O quê | Chave |
-|---|---|
-| Banco MySQL (o banco `loja` é criado sozinho) | `spring.datasource.*` |
-| WhatsApp e Instagram da loja | `loja.whatsapp`, `loja.whatsapp-exibicao`, `loja.instagram` |
-| Conta da administradora (**troque a senha**) | `loja.admin.email`, `loja.admin.senha` |
-| Chave Pix (opcional) | `loja.pix.chave`, `loja.pix.cidade` |
-| Busca de endereço do Google Maps (opcional) | `loja.google-maps-api-key` |
-| Aviso automático no WhatsApp (opcional) | `loja.whatsapp-api.*` |
+Tudo fica em `src/main/resources/application.properties`. Cada valor pode vir de uma **variável de ambiente**
+(é assim na hospedagem); no seu computador vale o padrão escrito no arquivo.
 
-Se você já tinha mudado algo nesse arquivo (senha do admin, chave Pix), copie seus valores para cá.
+**Senha do MySQL no seu computador:** crie a variável de ambiente `DB_PASSWORD` com a sua senha
+(no Eclipse: **Run Configurations → LojaApplication → Environment → Add**) ou troque, só na sua cópia,
+o final da linha `spring.datasource.password=${DB_PASSWORD:${MYSQLPASSWORD:}}` colocando a senha antes do `}}`.
+Não envie a senha para o GitHub.
+
+| Variável | Para que serve | Padrão |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Banco MySQL (ou `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`) | localhost, `loja`, root |
+| `ADMIN_EMAIL`, `ADMIN_SENHA` | Conta da administradora. **Obrigatória na hospedagem** (8+ caracteres) | admin@fsbrownies.com |
+| `PORT` | Porta do site | 8080 |
+| `UPLOADS_DIR` | Pasta das fotos enviadas pelo painel | `uploads` |
+| `LOJA_FUSO` | Fuso horário da loja | America/Fortaleza |
+| `LOJA_WHATSAPP`, `LOJA_WHATSAPP_EXIBICAO`, `LOJA_INSTAGRAM`, `LOJA_EMAIL` | Contatos da loja (rodapé, botões e Política de Privacidade) | os da FS Brownies |
+| `PIX_CHAVE`, `PIX_CIDADE` | Pix "copia e cola" (opcional) | vazio |
+| `GOOGLE_MAPS_KEY` | Busca de endereço do Google (opcional) | vazio |
+| `WHATSAPP_TOKEN`, `WHATSAPP_NUMERO_ID` | Aviso automático no WhatsApp (opcional) | vazio |
+| `SHOW_SQL` | `true` mostra os comandos SQL no console | false |
 
 ## Páginas
 
@@ -58,6 +68,7 @@ Se você já tinha mudado algo nesse arquivo (senha do admin, chave Pix), copie 
 | `/loja/{id}` | Produto: nos brownies com sabores, caixinha de sabor que troca a foto. Nas cestas, botão **Pedir pelo WhatsApp** |
 | `/carrinho` | Carrinho (a quantidade atualiza sozinha) |
 | `/pedidos/finalizar` | Entrega (CEP preenche o endereço) e pagamento (Pix, dinheiro com troco, cartão) |
+| `/privacidade` | Política de Privacidade (LGPD), com link no rodapé |
 | `/login`, `/cadastro` | Aparecem antes de enviar o pedido; dá para continuar sem cadastro |
 | `/admin/produtos` | Painel: produtos, fotos (upload ou link) e **Sabores** de cada produto |
 | `/admin/pedidos` | Painel: pedidos, pagamento, troco, status e botão de avisar o cliente no WhatsApp |
@@ -93,8 +104,25 @@ src/main/resources
 uploads/                   fotos enviadas pelo painel (criada sozinha; guarde no backup)
 ```
 
-## Antes de publicar na internet
+## Hospedagem (Railway)
 
-- Troque a senha do admin e não envie o `application.properties` com senhas para um repositório público.
-- Use HTTPS. Faça backup do banco (`mysqldump -u root -p loja > backup.sql`) e da pasta `uploads/`.
+O projeto já tem um `Dockerfile`: ele compila com Java 17, liga o modo produção e usa o fuso de Fortaleza.
+
+1. Em [railway.com](https://railway.com), crie um projeto com **Deploy from GitHub repo** e escolha este repositório.
+2. No mesmo projeto, clique em **+ New → Database → MySQL**.
+3. No serviço do site, em **Variables**, adicione:
+   - `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`: use **Add Reference** e escolha
+     as do serviço MySQL (ex.: `${{MySQL.MYSQLHOST}}`);
+   - `ADMIN_SENHA` com uma senha forte (sem ela o site **não inicia**, de propósito);
+   - as opcionais que quiser (`PIX_CHAVE`, `PIX_CIDADE`, `LOJA_EMAIL`...).
+4. Em **Settings → Volumes**, crie um volume montado em `/app/uploads` (senão as fotos enviadas pelo painel
+   somem a cada nova publicação).
+5. Em **Settings → Networking**, clique em **Generate Domain**: o site fica em `https://...up.railway.app`.
+6. Entre em `/login` com o e-mail do admin e a senha de `ADMIN_SENHA` e, no painel, troque os nomes
+   provisórios dos copos e os preços de exemplo (o painel mostra um aviso com a lista).
+
+## Antes de divulgar
+
+- Revise a **Política de Privacidade** (`/privacidade`) com a dona da loja.
+- Faça backup do banco e da pasta de fotos de vez em quando.
 - O site não cobra cartão online: dinheiro e cartão são na entrega, o Pix é transferido pelo cliente.

@@ -55,6 +55,8 @@
 	</dependencies>
 
 	<build>
+		<!-- nome fixo do .jar gerado (usado pelo Dockerfile) -->
+		<finalName>fs-brownies</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

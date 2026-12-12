@@ -230,6 +230,13 @@ public class PedidosController {
 			return "Preencha o seu nome, o WhatsApp, a rua, o número, o bairro e o dia da entrega.";
 		}
 
+		// o servidor tambem confere o tamanho (o limite do formulario pode ser burlado)
+		if (longo(pedido.getNomeCliente(), 120) || longo(pedido.getTelefone(), 30) || longo(pedido.getRua(), 150)
+				|| longo(pedido.getNumero(), 20) || longo(pedido.getBairro(), 100) || longo(pedido.getCidade(), 100)
+				|| longo(pedido.getComplemento(), 200) || longo(pedido.getObservacoes(), 1000)) {
+			return "Algum campo ficou grande demais. Confira o endereço e as observações.";
+		}
+
 		// o dia da entrega tem que ser de hoje ate 2 anos para frente
 		LocalDate hoje = LocalDate.now();
 		if (pedido.getDataEntrega().isBefore(hoje) || pedido.getDataEntrega().isAfter(hoje.plusYears(2))) {
@@ -264,6 +271,9 @@ public class PedidosController {
 					return "O valor para o troco precisa ser maior que o total do pedido ("
 							+ String.format(Locale.forLanguageTag("pt-BR"), "R$ %,.2f", total) + ").";
 				}
+				if (para.compareTo(new BigDecimal("10000")) > 0) {
+					return "Confira o valor para o troco: ele está alto demais.";
+				}
 				pedido.setTrocoPara(para.setScale(2, RoundingMode.HALF_UP));
 			} else {
 				pedido.setTrocoPara(null);
@@ -292,6 +302,10 @@ public class PedidosController {
 
 	private boolean vazio(String texto) {
 		return texto == null || texto.isBlank();
+	}
+
+	private boolean longo(String texto, int maximo) {
+		return texto != null && texto.length() > maximo;
 	}
 
 }

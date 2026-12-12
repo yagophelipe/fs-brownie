@@ -1,0 +1,91 @@
+name: Verificação do projeto
+
+# Compila o projeto, sobe o site com um MySQL de teste e abre as páginas principais.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-e-teste:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: teste123
+          MYSQL_DATABASE: loja
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pteste123"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compilar com Maven
+        run: mvn -B -q package -DskipTests
+
+      - name: Subir o site
+        env:
+          DB_PASSWORD: teste123
+          ADMIN_SENHA: senha-de-teste-ci
+          LOJA_PRODUCAO: "true"
+        run: |
+          nohup java -jar target/fs-brownies.jar > app.log 2>&1 &
+          for i in $(seq 1 90); do curl -s -o /dev/null http://localhost:8080/inicio && break; sleep 2; done
+          grep -n "Started LojaApplication" app.log || { cat app.log | tail -60; exit 1; }
+
+      - name: Testar as páginas
+        run: |
+          falhas=0
+          testa() {
+            code=$(curl -s -o pagina.html -w "%{http_code}" -b cookies.txt -c cookies.txt "http://localhost:8080$2")
+            if [ "$code" = "$1" ]; then echo "ok    $2 -> $code"; else echo "ERRO  $2 -> $code (esperado $1)"; falhas=$((falhas+1)); fi
+          }
+          testa 200 /
+          testa 200 /inicio
+          testa 200 /sobre
+          testa 200 /privacidade
+          testa 200 /loja
+          testa 200 "/loja?categoria=BROWNIE"
+          testa 200 "/loja?categoria=COPO_DA_FELICIDADE"
+          testa 200 "/loja?categoria=CESTA"
+          for id in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/loja/$id)
+            if [ "$code" = "500" ]; then echo "ERRO  /loja/$id -> 500"; falhas=$((falhas+1)); fi
+          done
+          echo "ok    páginas de produto conferidas"
+          testa 200 /carrinho
+          testa 200 /login
+          testa 200 /cadastro
+          testa 404 /pagina-que-nao-existe
+          grep -q "Página não encontrada" pagina.html && echo "ok    página de erro da loja" || { echo "ERRO  página de erro"; falhas=$((falhas+1)); }
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/produtos)
+          [ "$code" = "302" ] && echo "ok    /admin sem login redireciona" || { echo "ERRO  /admin sem login -> $code"; falhas=$((falhas+1)); }
+
+          echo "--- painel com a conta da administradora ---"
+          tok=$(curl -s -c adm.txt -b adm.txt http://localhost:8080/login | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          curl -s -o /dev/null -c adm.txt -b adm.txt -X POST http://localhost:8080/login \
+            --data-urlencode "email=admin@fsbrownies.com" --data-urlencode "senha=senha-de-teste-ci" --data-urlencode "_csrf=$tok"
+          for p in /admin/produtos /admin/produtos/form /admin/pedidos; do
+            code=$(curl -s -o pagina.html -w "%{http_code}" -c adm.txt -b adm.txt http://localhost:8080$p)
+            if [ "$code" = "200" ]; then echo "ok    $p"; else echo "ERRO  $p -> $code"; falhas=$((falhas+1)); fi
+          done
+          for id in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -c adm.txt -b adm.txt http://localhost:8080/admin/produtos/$id/sabores)
+            if [ "$code" = "500" ]; then echo "ERRO  /admin/produtos/$id/sabores -> 500"; falhas=$((falhas+1)); fi
+          done
+          echo "ok    páginas de sabores conferidas"
+
+          echo "--- erros no log ---"
+          grep -n " ERROR " app.log | head -30
+          echo "TOTAL DE FALHAS: $falhas"
+          exit $falhas
+
+      - name: Testar o Dockerfile
+        run: docker build -q -t fs-brownies .

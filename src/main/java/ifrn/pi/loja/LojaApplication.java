@@ -3,6 +3,7 @@ package ifrn.pi.loja;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.TimeZone;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,9 @@ public class LojaApplication {
 			"Brownie artesanal", "Cesta mini presente", "Cesta café da manhã", "Cesta aniversário premium");
 
 	public static void main(String[] args) {
+		// "hoje" (data de entrega) e a hora dos pedidos seguem o fuso da loja, mesmo num servidor em UTC
+		String fuso = System.getenv().getOrDefault("LOJA_FUSO", "America/Fortaleza");
+		TimeZone.setDefault(TimeZone.getTimeZone(fuso));
 		SpringApplication.run(LojaApplication.class, args);
 	}
 
@@ -52,8 +56,14 @@ public class LojaApplication {
 	@Bean
 	CommandLineRunner garantirAdministradora(UsuarioRepository usuarioRepo, PasswordEncoder encoder,
 			@Value("${loja.admin.nome}") String nome, @Value("${loja.admin.email}") String email,
-			@Value("${loja.admin.senha}") String senha) {
+			@Value("${loja.admin.senha}") String senha, @Value("${loja.producao:false}") boolean producao) {
 		return args -> {
+			// na hospedagem o site nao inicia com a senha padrao (ela esta publica no GitHub)
+			if (producao && (SENHA_PADRAO.equals(senha) || senha.length() < 8)) {
+				throw new IllegalStateException(
+						"Defina a variavel de ambiente ADMIN_SENHA com uma senha forte (8 ou mais caracteres) antes de publicar o site.");
+			}
+
 			String emailLimpo = email.trim().toLowerCase();
 
 			Usuario admin = usuarioRepo.findByEmail(emailLimpo).orElseGet(Usuario::new);

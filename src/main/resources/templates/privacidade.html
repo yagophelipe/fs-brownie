@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Política de Privacidade')}"></head>
+<body>
+	<div th:replace="~{menu :: menu}"></div>
+
+	<!-- Modelo de Politica de Privacidade (LGPD - Lei 13.709/2018). Revise com a dona da loja antes de publicar. -->
+	<main class="container texto-legal">
+
+		<h1>Política de Privacidade</h1>
+		<p class="lead suave">Como a FS Brownies cuida dos seus dados pessoais.</p>
+		<p class="suave">Última atualização: dezembro de 2026.</p>
+
+		<h2>1. Quem cuida dos seus dados</h2>
+		<p>Os dados informados neste site são tratados pela FS Brownies (Flávia Simone Brownies), responsável
+			pela loja e pelos pedidos.</p>
+
+		<h2>2. Quais dados coletamos</h2>
+		<ul>
+			<li><strong>No pedido:</strong> nome, número de WhatsApp, endereço de entrega (CEP, rua, número,
+				bairro, cidade e complemento), data de entrega, observações, produtos escolhidos e forma de pagamento.</li>
+			<li><strong>No cadastro (opcional):</strong> nome, e-mail e senha. A senha é guardada de forma
+				criptografada e ninguém da loja consegue vê-la.</li>
+		</ul>
+		<p>Não pedimos CPF, data de nascimento nem dados de cartão. O pagamento com cartão é feito na entrega
+			e o Pix é feito pelo aplicativo do seu banco.</p>
+
+		<h2>3. Para que usamos</h2>
+		<ul>
+			<li>Preparar e entregar o seu pedido e combinar detalhes com você pelo WhatsApp.</li>
+			<li>Confirmar o recebimento do pedido e avisar sobre o andamento dele.</li>
+			<li>Permitir que você entre na sua conta, se tiver criado uma.</li>
+		</ul>
+		<p>Usamos os dados porque eles são necessários para cumprir a compra que você fez
+			(art. 7º, inciso V, da LGPD). Não usamos os seus dados para propaganda e não os vendemos.</p>
+
+		<h2>4. Com quem compartilhamos</h2>
+		<ul>
+			<li><strong>Hospedagem do site e banco de dados:</strong> o serviço que mantém o site no ar guarda
+				os dados em nosso nome.</li>
+			<li><strong>ViaCEP:</strong> recebe apenas o CEP digitado, para preencher a rua, o bairro e a cidade.</li>
+			<li><strong>Google Maps</strong> (quando a busca de endereço estiver ligada): recebe o que você digita
+				no campo de busca de endereço.</li>
+			<li><strong>WhatsApp (Meta):</strong> recebe o seu nome e o seu número quando enviamos a confirmação
+				do pedido ou quando você fala com a loja.</li>
+		</ul>
+
+		<h2>5. Cookies</h2>
+		<p>O site usa apenas o cookie de sessão, necessário para guardar o seu carrinho e o seu login enquanto
+			você navega. Não usamos cookies de propaganda nem de rastreamento.</p>
+
+		<h2>6. Por quanto tempo guardamos</h2>
+		<p>Os dados dos pedidos ficam guardados pelo tempo necessário para a entrega, para atender dúvidas e
+			reclamações e para cumprir obrigações legais. A sua conta fica ativa até você pedir a exclusão.</p>
+
+		<h2>7. Seus direitos</h2>
+		<p>Pela LGPD (art. 18), você pode pedir a qualquer momento: a confirmação de que tratamos os seus dados,
+			o acesso a eles, a correção de dados incompletos ou errados, a exclusão da sua conta e dos dados
+			que não precisamos mais guardar e a informação sobre com quem eles foram compartilhados.</p>
+
+		<h2>8. Como falar com a gente</h2>
+		<p>Para pedir qualquer um desses direitos ou tirar dúvidas sobre os seus dados, fale com a loja:</p>
+		<ul>
+			<li>WhatsApp: <a th:href="'https://wa.me/' + ${lojaWhatsapp}" th:text="${lojaWhatsappExibicao}">(84) 99999-9999</a></li>
+			<li th:if="${emailContato != null}">E-mail: <a th:href="'mailto:' + ${emailContato}" th:text="${emailContato}">contato@fsbrownies.com</a></li>
+			<li>Instagram: <a th:href="'https://instagram.com/' + ${lojaInstagram}" th:text="'@' + ${lojaInstagram}">@fsbrownie</a></li>
+		</ul>
+		<p>Você também pode fazer uma reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+		<h2>9. Segurança</h2>
+		<p>O site funciona com conexão segura (HTTPS), as senhas são guardadas criptografadas e só a
+			administradora da loja consegue ver os pedidos.</p>
+
+		<h2>10. Mudanças nesta política</h2>
+		<p>Se esta política mudar, a data de atualização no topo desta página também muda.</p>
+	</main>
+
+	<footer th:replace="~{fragmentos :: rodape}"></footer>
+</body>
+</html>
