@@ -27,7 +27,7 @@ Por isso decidimos fazer uma loja virtual para a marca. O objetivo é que o clie
 | RF04 | O cliente deve poder adicionar produtos ao carrinho, mudar a quantidade, remover itens e esvaziar o carrinho. O total deve atualizar sozinho. |
 | RF05 | O sistema deve ter cadastro e login com e-mail e senha, mas o cliente também deve poder finalizar o pedido sem cadastro. |
 | RF06 | Na finalização, o cliente deve informar nome, WhatsApp, endereço (CEP, rua, número, bairro, cidade e complemento) e a data de entrega. Ao digitar o CEP, a rua, o bairro e a cidade devem ser preenchidos pelo ViaCEP. |
-| RF07 | O cliente deve escolher a forma de pagamento: Pix, dinheiro, cartão de crédito ou débito na entrega. Se for dinheiro, o sistema pergunta se precisa de troco. Se for Pix, mostra o código copia e cola. |
+| RF07 | O cliente deve escolher a forma de pagamento: Pix, dinheiro ou cartão na entrega. Se for dinheiro, o sistema pergunta se precisa de troco. Se for Pix, mostra o código copia e cola. |
 | RF08 | Depois de enviar o pedido, deve aparecer uma tela de confirmação, e o cliente deve receber um aviso no WhatsApp. |
 | RF09 | A administradora deve poder cadastrar, editar, esconder e excluir produtos, colocar foto (do computador ou por link) e cadastrar os sabores de cada produto. |
 | RF10 | A administradora deve poder ver os pedidos com os dados de entrega e pagamento e mudar o status (pendente, em preparo, saiu para entrega, entregue ou cancelado). |
