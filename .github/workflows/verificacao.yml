@@ -44,7 +44,7 @@ jobs:
         run: |
           falhas=0
           testa() {
-            code=$(curl -s -o pagina.html -w "%{http_code}" -b cookies.txt -c cookies.txt "http://localhost:8080$2")
+            code=$(curl -s -H "Accept: text/html" -o pagina.html -w "%{http_code}" -b cookies.txt -c cookies.txt "http://localhost:8080$2")
             if [ "$code" = "$1" ]; then echo "ok    $2 -> $code"; else echo "ERRO  $2 -> $code (esperado $1)"; falhas=$((falhas+1)); fi
           }
           testa 200 /
