@@ -54,10 +54,8 @@
 				<p th:if="${pedido.precisaTroco != null and !pedido.precisaTroco}">Você informou que não precisa de troco.</p>
 			</th:block>
 
-			<!-- Cartoes -->
-			<p th:if="${pedido.formaPagamento.name() == 'CARTAO_CREDITO' or pedido.formaPagamento.name() == 'CARTAO_DEBITO'}">
-				Pagamento no <span th:text="${#strings.toLowerCase(pedido.formaPagamento.descricao)}">cartão</span>
-				na entrega, pela maquininha.</p>
+			<!-- Cartao -->
+			<p th:if="${pedido.formaPagamento.name() == 'CARTAO'}">Pagamento no cartão na entrega, pela maquininha.</p>
 		</section>
 
 		<div class="duas-colunas">

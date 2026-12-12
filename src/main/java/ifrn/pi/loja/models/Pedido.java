@@ -221,25 +221,6 @@ public class Pedido {
 		return Telefones.paraWhatsapp(telefone);
 	}
 
-	// nao vira coluna: junta o endereco para exibir em uma linha so
-	public String getEnderecoCompleto() {
-		String texto = texto(rua) + ", " + texto(numero) + " - " + texto(bairro);
-		if (cidade != null && !cidade.isBlank()) {
-			texto += ", " + cidade.trim();
-		}
-		if (cep != null && !cep.isBlank()) {
-			texto += " - CEP " + cep.trim();
-		}
-		if (complemento != null && !complemento.isBlank()) {
-			texto += " (" + complemento.trim() + ")";
-		}
-		return texto;
-	}
-
-	private String texto(String valor) {
-		return valor == null ? "" : valor.trim();
-	}
-
 	@Override
 	public String toString() {
 		return "Pedido [id=" + id + ", nomeCliente=" + nomeCliente + ", dataEntrega=" + dataEntrega + ", status="

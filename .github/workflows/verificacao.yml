@@ -82,10 +82,49 @@ jobs:
           done
           echo "ok    páginas de sabores conferidas"
 
+          echo "--- compra completa pagando com cartão (sem cadastro) ---"
+          rm -f cli.txt
+          id=$(curl -s -c cli.txt -b cli.txt "http://localhost:8080/loja?categoria=COPO_DA_FELICIDADE" | grep -o 'href="/loja/[0-9]*"' | head -1 | grep -o '[0-9]*')
+          tok=$(curl -s -c cli.txt -b cli.txt http://localhost:8080/loja/$id | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          curl -s -o /dev/null -c cli.txt -b cli.txt -X POST http://localhost:8080/carrinho/adicionar/$id --data-urlencode "quantidade=1" --data-urlencode "_csrf=$tok"
+          curl -s -o /dev/null -c cli.txt -b cli.txt http://localhost:8080/pedidos/convidado
+          curl -s -o pagina.html -c cli.txt -b cli.txt http://localhost:8080/pedidos/finalizar
+          grep -q 'value="CARTAO"' pagina.html && echo "ok    opção Cartão no checkout" || { echo "ERRO  opção Cartão não apareceu"; falhas=$((falhas+1)); }
+          if grep -qiE "CARTAO_CREDITO|CARTAO_DEBITO|cartão de crédito|cartão de débito" pagina.html; then echo "ERRO  ainda aparece crédito/débito"; falhas=$((falhas+1)); else echo "ok    sem crédito/débito separados"; fi
+          tok=$(grep -o 'name="_csrf" value="[^"]*"' pagina.html | head -1 | sed 's/.*value="//;s/"$//')
+          dest=$(curl -s -o /dev/null -w "%{redirect_url}" -c cli.txt -b cli.txt -X POST http://localhost:8080/pedidos \
+            --data-urlencode "_csrf=$tok" --data-urlencode "nomeCliente=Cliente Teste" --data-urlencode "telefone=(84) 99999-0000" \
+            --data-urlencode "cep=59575-000" --data-urlencode "rua=Rua de Teste" --data-urlencode "numero=10" \
+            --data-urlencode "bairro=Centro" --data-urlencode "cidade=Lajes" --data-urlencode "dataEntrega=$(date -d tomorrow +%F)" \
+            --data-urlencode "formaPagamento=CARTAO")
+          echo "      pedido enviado -> $dest"
+          curl -s -o pagina.html -c cli.txt -b cli.txt "$dest"
+          grep -q "Pagamento no cartão na entrega" pagina.html && echo "ok    confirmação do pedido com cartão" || { echo "ERRO  confirmação com cartão"; falhas=$((falhas+1)); }
+
           echo "--- erros no log ---"
           grep -n " ERROR " app.log | head -30
           echo "TOTAL DE FALHAS: $falhas"
           exit $falhas
+
+      - name: Testar pedidos antigos com cartão de débito/crédito
+        env:
+          DB_PASSWORD: teste123
+          ADMIN_SENHA: senha-de-teste-ci
+          LOJA_PRODUCAO: "true"
+        run: |
+          # simula um banco de antes da mudança: o pedido de teste vira "cartão de débito"
+          mysql -h 127.0.0.1 -uroot -pteste123 loja -e "update pedido set forma_pagamento = 'CARTAO_DEBITO'"
+          pkill -f fs-brownies.jar; sleep 3
+          nohup java -jar target/fs-brownies.jar > app2.log 2>&1 &
+          for i in $(seq 1 90); do curl -s -o /dev/null http://localhost:8080/inicio && break; sleep 2; done
+          grep -n "agora aparecem como Cartão" app2.log || { echo "ERRO  pedido antigo não foi convertido"; tail -40 app2.log; exit 1; }
+          mysql -h 127.0.0.1 -uroot -pteste123 loja -N -e "select distinct forma_pagamento from pedido"
+          rm -f adm.txt
+          tok=$(curl -s -c adm.txt -b adm.txt http://localhost:8080/login | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          curl -s -o /dev/null -c adm.txt -b adm.txt -X POST http://localhost:8080/login \
+            --data-urlencode "email=admin@fsbrownies.com" --data-urlencode "senha=senha-de-teste-ci" --data-urlencode "_csrf=$tok"
+          code=$(curl -s -o pagina.html -w "%{http_code}" -c adm.txt -b adm.txt http://localhost:8080/admin/pedidos)
+          [ "$code" = "200" ] && grep -q "Cartão" pagina.html && echo "ok    painel de pedidos abre e mostra Cartão" || { echo "ERRO  /admin/pedidos -> $code"; exit 1; }
 
       - name: Testar o Dockerfile
         run: docker build -q -t fs-brownies .
