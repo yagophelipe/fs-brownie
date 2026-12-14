@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabecalho('Painel - Usuários')}"></head>
+<body>
+	<header th:replace="~{fragmentos :: adminTopo}"></header>
+
+	<main class="container">
+
+		<h1>Usuários</h1>
+
+		<nav th:replace="~{fragmentos :: adminMenu('usuarios')}"></nav>
+
+		<p class="aviso-ok" role="status" th:if="${param.alterado != null}">Perfil alterado. A mudança vale a partir do próximo login da pessoa.</p>
+		<p class="aviso-erro" role="alert" th:if="${param.erro != null}">Não foi possível alterar esse perfil.</p>
+
+		<p>O <strong>funcionário</strong> entra no painel só para ver os pedidos e mudar o status. Produtos, sabores e
+			contas continuam só com a administradora.</p>
+
+		<div class="tabela-wrap" th:if="${!usuarios.isEmpty()}">
+			<table class="tabela">
+				<thead>
+					<tr>
+						<th>Nome</th>
+						<th>E-mail</th>
+						<th>Cadastro</th>
+						<th>Perfil</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="u : ${usuarios}">
+						<td data-label="Nome" th:text="${u.nome}">Maria</td>
+						<td data-label="E-mail" th:text="${u.email}">maria@email.com</td>
+						<td data-label="Cadastro" th:text="${#temporals.format(u.criadoEm, 'dd/MM/yyyy')}">01/12/2026</td>
+						<td data-label="Perfil">
+							<span th:if="${u.papel.name() == 'ADMIN'}" class="selo" th:text="${u.papel.descricao}">Administrador</span>
+							<form th:unless="${u.papel.name() == 'ADMIN'}" class="acoes"
+								th:action="@{/admin/usuarios/{id}/papel(id=${u.id})}" method="post">
+								<label class="sr-only" th:for="'papel-' + ${u.id}" th:text="'Perfil de ' + ${u.nome}">Perfil</label>
+								<select th:id="'papel-' + ${u.id}" name="papel">
+									<option th:each="p : ${papeis}" th:value="${p}" th:text="${p.descricao}"
+										th:selected="${p == u.papel}">Cliente</option>
+								</select>
+								<button class="btn btn-secundario btn-pequeno" type="submit">Salvar</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<p th:if="${usuarios.isEmpty()}">Nenhuma conta cadastrada ainda.</p>
+
+	</main>
+</body>
+</html>

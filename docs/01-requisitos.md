@@ -15,7 +15,10 @@ Por isso decidimos fazer uma loja virtual para a marca. O objetivo é que o clie
 
 - **Visitante:** qualquer pessoa que entra no site sem conta. Pode ver a loja, montar o carrinho e fazer o pedido sem se cadastrar.
 - **Cliente cadastrado:** quem criou uma conta com e-mail e senha. Faz as mesmas coisas que o visitante, mas entra com a conta na hora de finalizar o pedido.
-- **Administradora:** a dona da loja. Só ela consegue entrar no painel administrativo, onde cadastra produtos, fotos e sabores e cuida dos pedidos.
+- **Funcionário:** quem ajuda a dona no dia a dia. Entra no painel só para ver os pedidos e mudar o status. Não mexe em produtos, sabores nem contas. A administradora escolhe quem é funcionário na tela de usuários.
+- **Administradora:** a dona da loja. Tem acesso ao painel inteiro: cadastra produtos, fotos e sabores, cuida dos pedidos e define quem é funcionário.
+
+O sistema tem três perfis de acesso com login: cliente, funcionário e administradora.
 
 ## 3. Requisitos funcionais
 

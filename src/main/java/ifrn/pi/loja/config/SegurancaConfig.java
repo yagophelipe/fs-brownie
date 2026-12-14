@@ -1,11 +1,13 @@
 package ifrn.pi.loja.config;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -48,6 +50,8 @@ public class SegurancaConfig {
 
 		http
 			.authorizeHttpRequests(regras -> regras
+				// a ordem importa: a regra mais especifica vem primeiro
+				.requestMatchers("/admin/pedidos", "/admin/pedidos/**").hasAnyRole("ADMIN", "FUNCIONARIO")
 				.requestMatchers("/admin/**").hasRole("ADMIN")
 				.anyRequest().permitAll())
 
@@ -56,15 +60,19 @@ public class SegurancaConfig {
 				.usernameParameter("email")
 				.passwordParameter("senha")
 				// quem veio do carrinho (campo escondido destino=pedido) volta para a entrega;
-				// a administradora vai para o painel; clientes para a pagina inicial
+				// a administradora vai para o painel; o funcionario para os pedidos; clientes para a pagina inicial
 				.successHandler((request, response, autenticacao) -> {
 					String destino;
 					if ("pedido".equals(request.getParameter("destino"))) {
 						destino = "/pedidos/finalizar";
 					} else {
-						boolean admin = autenticacao.getAuthorities().stream()
-								.anyMatch(p -> p.getAuthority().equals("ROLE_ADMIN"));
-						destino = admin ? "/admin/produtos" : "/inicio";
+						if (tem(autenticacao.getAuthorities(), "ROLE_ADMIN")) {
+							destino = "/admin/produtos";
+						} else if (tem(autenticacao.getAuthorities(), "ROLE_FUNCIONARIO")) {
+							destino = "/admin/pedidos";
+						} else {
+							destino = "/inicio";
+						}
 					}
 					response.sendRedirect(request.getContextPath() + destino);
 				})
@@ -83,6 +91,10 @@ public class SegurancaConfig {
 			.exceptionHandling(erro -> erro.accessDeniedPage("/acesso-negado"));
 
 		return http.build();
+	}
+
+	private static boolean tem(Collection<? extends GrantedAuthority> permissoes, String papel) {
+		return permissoes.stream().anyMatch(p -> p.getAuthority().equals(papel));
 	}
 
 }

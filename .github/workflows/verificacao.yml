@@ -72,7 +72,7 @@ jobs:
           tok=$(curl -s -c adm.txt -b adm.txt http://localhost:8080/login | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
           curl -s -o /dev/null -c adm.txt -b adm.txt -X POST http://localhost:8080/login \
             --data-urlencode "email=admin@fsbrownies.com" --data-urlencode "senha=senha-de-teste-ci" --data-urlencode "_csrf=$tok"
-          for p in /admin/produtos /admin/produtos/form /admin/pedidos; do
+          for p in /admin/produtos /admin/produtos/form /admin/pedidos /admin/usuarios; do
             code=$(curl -s -o pagina.html -w "%{http_code}" -c adm.txt -b adm.txt http://localhost:8080$p)
             if [ "$code" = "200" ]; then echo "ok    $p"; else echo "ERRO  $p -> $code"; falhas=$((falhas+1)); fi
           done
@@ -100,6 +100,30 @@ jobs:
           echo "      pedido enviado -> $dest"
           curl -s -o pagina.html -c cli.txt -b cli.txt "$dest"
           grep -q "Pagamento no cartão na entrega" pagina.html && echo "ok    confirmação do pedido com cartão" || { echo "ERRO  confirmação com cartão"; falhas=$((falhas+1)); }
+
+          echo "--- terceiro perfil: funcionário ---"
+          rm -f fun.txt fun2.txt
+          tok=$(curl -s -c fun.txt -b fun.txt http://localhost:8080/cadastro | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          curl -s -o /dev/null -c fun.txt -b fun.txt -X POST http://localhost:8080/cadastro \
+            --data-urlencode "nome=Funcionario Teste" --data-urlencode "email=func@teste.com" \
+            --data-urlencode "senha=senha-func-123" --data-urlencode "confirmarSenha=senha-func-123" --data-urlencode "_csrf=$tok"
+          curl -s -o pagina.html -c adm.txt -b adm.txt http://localhost:8080/admin/usuarios
+          acao=$(grep -A12 'func@teste.com' pagina.html | grep -o '/admin/usuarios/[0-9]*/papel' | head -1)
+          tok=$(grep -o 'name="_csrf" value="[^"]*"' pagina.html | head -1 | sed 's/.*value="//;s/"$//')
+          dest=$(curl -s -o /dev/null -w "%{redirect_url}" -c adm.txt -b adm.txt -X POST "http://localhost:8080$acao" \
+            --data-urlencode "papel=FUNCIONARIO" --data-urlencode "_csrf=$tok")
+          echo "$dest" | grep -q "alterado" && echo "ok    administradora tornou a conta funcionário ($acao)" || { echo "ERRO  promover funcionário -> $dest"; falhas=$((falhas+1)); }
+          tok=$(curl -s -c fun2.txt -b fun2.txt http://localhost:8080/login | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          dest=$(curl -s -o /dev/null -w "%{redirect_url}" -c fun2.txt -b fun2.txt -X POST http://localhost:8080/login \
+            --data-urlencode "email=func@teste.com" --data-urlencode "senha=senha-func-123" --data-urlencode "_csrf=$tok")
+          echo "$dest" | grep -q "/admin/pedidos" && echo "ok    funcionário entra direto nos pedidos" || { echo "ERRO  login do funcionário -> $dest"; falhas=$((falhas+1)); }
+          code=$(curl -s -o pagina.html -w "%{http_code}" -c fun2.txt -b fun2.txt http://localhost:8080/admin/pedidos)
+          [ "$code" = "200" ] && echo "ok    funcionário abre /admin/pedidos" || { echo "ERRO  funcionário /admin/pedidos -> $code"; falhas=$((falhas+1)); }
+          if grep -q 'href="/admin/produtos"' pagina.html; then echo "ERRO  funcionário vê o link de produtos"; falhas=$((falhas+1)); else echo "ok    funcionário não vê o link de produtos"; fi
+          for p in /admin/produtos /admin/produtos/form /admin/usuarios; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -c fun2.txt -b fun2.txt http://localhost:8080$p)
+            [ "$code" = "403" ] && echo "ok    funcionário bloqueado em $p" || { echo "ERRO  funcionário $p -> $code (esperado 403)"; falhas=$((falhas+1)); }
+          done
 
           echo "--- erros no log ---"
           grep -n " ERROR " app.log | head -30

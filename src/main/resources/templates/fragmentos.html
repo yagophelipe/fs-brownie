@@ -43,7 +43,7 @@
 			<p class="rodape-direitos">
 				<span th:text="'© ' + ${#temporals.year(#temporals.createNow())} + ' FS Brownies. Todos os direitos reservados.'">© 2026 FS Brownies.</span>
 				<a th:href="@{/privacidade}">Política de Privacidade</a>
-				<a th:if="${ehAdmin}" th:href="@{/admin/produtos}">Painel da loja</a>
+				<a th:if="${linkPainel != null}" th:href="@{${linkPainel}}">Painel da loja</a>
 			</p>
 		</div>
 	</footer>
@@ -97,9 +97,9 @@
 	     Uso -> <header th:replace="~{fragmentos :: adminTopo}"></header> -->
 	<header th:fragment="adminTopo" class="nav nav-admin">
 		<div class="container nav-interno">
-			<a class="marca" th:href="@{/admin/produtos}">FS Brownies</a>
+			<a class="marca" th:href="@{${linkPainel != null ? linkPainel : '/inicio'}}">FS Brownies</a>
 			<ul>
-				<li><a class="atual" th:href="@{/admin/produtos}" aria-current="page">Painel</a></li>
+				<li><a class="atual" th:href="@{${linkPainel != null ? linkPainel : '/inicio'}}" aria-current="page">Painel</a></li>
 				<li>
 					<form class="form-sair" th:action="@{/logout}" method="post">
 						<button class="link-botao" type="submit">Sair</button>
@@ -111,8 +111,10 @@
 
 	<!-- Sub-menu do painel: uso -> <nav th:replace="~{fragmentos :: adminMenu('produtos')}"></nav> -->
 	<nav th:fragment="adminMenu(ativo)" class="filtros" aria-label="Painel da loja">
-		<a th:href="@{/admin/produtos}" th:classappend="${ativo == 'produtos'} ? 'ativo'">Produtos</a>
+		<!-- Produtos e Usuarios so aparecem para a administradora; o funcionario ve so os pedidos -->
+		<a th:if="${ehAdmin}" th:href="@{/admin/produtos}" th:classappend="${ativo == 'produtos'} ? 'ativo'">Produtos</a>
 		<a th:href="@{/admin/pedidos}" th:classappend="${ativo == 'pedidos'} ? 'ativo'">Pedidos</a>
+		<a th:if="${ehAdmin}" th:href="@{/admin/usuarios}" th:classappend="${ativo == 'usuarios'} ? 'ativo'">Usuários</a>
 	</nav>
 
 </body>

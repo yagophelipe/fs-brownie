@@ -38,7 +38,7 @@
 					<a th:if="${usuarioNome == null}" th:href="@{/login}">Entrar</a>
 					<th:block th:if="${usuarioNome != null}">
 						<span class="ola" th:text="'Olá, ' + ${usuarioNome}">Olá, Maria</span>
-						<a th:if="${ehAdmin}" th:href="@{/admin/produtos}">Painel</a>
+						<a th:if="${linkPainel != null}" th:href="@{${linkPainel}}">Painel</a>
 						<form class="form-sair" th:action="@{/logout}" method="post">
 							<button class="link-botao" type="submit">Sair</button>
 						</form>
