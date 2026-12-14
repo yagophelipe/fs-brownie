@@ -48,6 +48,7 @@ Não envie a senha para o GitHub.
 |---|---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Banco MySQL (ou `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`) | localhost, `loja`, root |
 | `ADMIN_EMAIL`, `ADMIN_SENHA` | Conta da administradora. **Obrigatória na hospedagem** (8+ caracteres) | admin@fsbrownies.com |
+| `FUNC_EMAIL`, `FUNC_SENHA` | Conta de funcionário de exemplo. Na hospedagem só é criada se `FUNC_SENHA` for trocada | funcionario@fsbrownies.com / funcionario123 |
 | `PORT` | Porta do site | 8080 |
 | `UPLOADS_DIR` | Pasta das fotos enviadas pelo painel | `uploads` |
 | `LOJA_FUSO` | Fuso horário da loja | America/Fortaleza |
@@ -82,8 +83,10 @@ Não envie a senha para o GitHub.
 | Funcionário | Ver os pedidos e mudar o status (`/admin/pedidos`) |
 | Administradora | O painel inteiro: produtos, sabores, pedidos e usuários |
 
-A conta de administradora é criada sozinha ao iniciar. Para ter um funcionário, a pessoa cria uma conta em
-`/cadastro` e a administradora muda o perfil dela em **Painel → Usuários**. A mudança vale no próximo login.
+A conta de administradora é criada sozinha ao iniciar. Uma conta de funcionário de exemplo também é criada
+(`funcionario@fsbrownies.com`, senha `funcionario123` no computador; na hospedagem, a senha de `FUNC_SENHA`).
+Para ter outros funcionários, a pessoa cria uma conta em `/cadastro` e a administradora muda o perfil dela em
+**Painel → Usuários**. A mudança vale no próximo login.
 
 ## Catálogo
 

@@ -34,6 +34,7 @@ jobs:
         env:
           DB_PASSWORD: teste123
           ADMIN_SENHA: senha-de-teste-ci
+          FUNC_SENHA: senha-func-ci
           LOJA_PRODUCAO: "true"
         run: |
           nohup java -jar target/fs-brownies.jar > app.log 2>&1 &
@@ -125,6 +126,13 @@ jobs:
             [ "$code" = "403" ] && echo "ok    funcionário bloqueado em $p" || { echo "ERRO  funcionário $p -> $code (esperado 403)"; falhas=$((falhas+1)); }
           done
 
+          echo "--- funcionário de exemplo criado ao iniciar ---"
+          rm -f ex.txt
+          tok=$(curl -s -c ex.txt -b ex.txt http://localhost:8080/login | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+          dest=$(curl -s -o /dev/null -w "%{redirect_url}" -c ex.txt -b ex.txt -X POST http://localhost:8080/login \
+            --data-urlencode "email=funcionario@fsbrownies.com" --data-urlencode "senha=senha-func-ci" --data-urlencode "_csrf=$tok")
+          echo "$dest" | grep -q "/admin/pedidos" && echo "ok    funcionário de exemplo entra nos pedidos" || { echo "ERRO  funcionário de exemplo -> $dest"; falhas=$((falhas+1)); }
+
           echo "--- erros no log ---"
           grep -n " ERROR " app.log | head -30
           echo "TOTAL DE FALHAS: $falhas"
@@ -134,6 +142,7 @@ jobs:
         env:
           DB_PASSWORD: teste123
           ADMIN_SENHA: senha-de-teste-ci
+          FUNC_SENHA: senha-func-ci
           LOJA_PRODUCAO: "true"
         run: |
           # simula um banco de antes da mudança: o pedido de teste vira "cartão de débito"
