@@ -29,6 +29,7 @@ import ifrn.pi.loja.repositories.UsuarioRepository;
 public class LojaApplication {
 	private static final Logger LOG = LoggerFactory.getLogger(LojaApplication.class);
 	private static final String SENHA_PADRAO = "trocar-esta-senha";
+	private static final String SENHA_PADRAO_FUNCIONARIO = "funcionario123";
 
 	private static final String MARCADOR_CATALOGO = "brownies-separados-v3";
 
@@ -65,7 +66,11 @@ public class LojaApplication {
 
 	@Bean
 	CommandLineRunner prepararCatalogo(ProdutoRepository produtoRepo, SaborRepository saborRepo,
-			ConfiguracaoRepository configRepo, JdbcTemplate jdbc) {
+			ConfiguracaoRepository configRepo, JdbcTemplate jdbc, UsuarioRepository usuarioRepo,
+			PasswordEncoder encoder, @Value("${loja.funcionario.nome}") String nomeFuncionario,
+			@Value("${loja.funcionario.email}") String emailFuncionario,
+			@Value("${loja.funcionario.senha}") String senhaFuncionario,
+			@Value("${loja.producao:false}") boolean producao) {
 		return args -> {
 			try {
 				int convertidos = jdbc.update("update pedido set forma_pagamento = 'CARTAO' "
@@ -81,6 +86,22 @@ public class LojaApplication {
 				jdbc.execute("alter table usuario modify papel varchar(20)");
 			} catch (Exception e) {
 				LOG.warn("Não foi possível conferir a coluna de perfil dos usuários: {}", e.getMessage());
+			}
+
+			String emailFunc = emailFuncionario.trim().toLowerCase();
+			if (!usuarioRepo.existsByEmail(emailFunc)) {
+				boolean senhaFraca = SENHA_PADRAO_FUNCIONARIO.equals(senhaFuncionario) || senhaFuncionario.length() < 8;
+				if (producao && senhaFraca) {
+					LOG.warn("Funcionário de exemplo não criado: defina FUNC_SENHA (8 ou mais caracteres) para criá-lo.");
+				} else {
+					Usuario funcionario = new Usuario();
+					funcionario.setNome(nomeFuncionario);
+					funcionario.setEmail(emailFunc);
+					funcionario.setSenha(encoder.encode(senhaFuncionario));
+					funcionario.setPapel(Papel.FUNCIONARIO);
+					usuarioRepo.save(funcionario);
+					LOG.info("Conta de funcionário de exemplo criada: {}", emailFunc);
+				}
 			}
 
 			if (!configRepo.existsById(MARCADOR_CATALOGO)) {
