@@ -22,13 +22,8 @@ import ifrn.pi.loja.models.Papel;
 import ifrn.pi.loja.models.Usuario;
 import ifrn.pi.loja.repositories.UsuarioRepository;
 
-/**
- * Telas de login e de cadastro. O login em si (conferir e-mail e senha) e feito
- * pelo Spring Security, configurado em SegurancaConfig.
- */
 @Controller
 public class ContaController {
-
 	private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
 	@Autowired
@@ -37,13 +32,10 @@ public class ContaController {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
-	// /login?pedido = a pessoa veio do carrinho e vai enviar um pedido
 	@GetMapping("/login")
 	public ModelAndView login(@RequestParam(required = false) String pedido) {
-
 		boolean noPedido = pedido != null;
 
-		// quem ja entrou nao precisa ver a tela de login
 		if (jaLogado()) {
 			return new ModelAndView(noPedido ? "redirect:/pedidos/finalizar" : "redirect:/inicio");
 		}
@@ -55,7 +47,6 @@ public class ContaController {
 
 	@GetMapping("/cadastro")
 	public ModelAndView formularioCadastro(@RequestParam(required = false) String pedido) {
-
 		boolean noPedido = pedido != null;
 
 		if (jaLogado()) {
@@ -71,7 +62,6 @@ public class ContaController {
 	public ModelAndView cadastrar(@RequestParam String nome, @RequestParam String email,
 			@RequestParam String senha, @RequestParam String confirmarSenha,
 			@RequestParam(required = false) String destino) {
-
 		boolean noPedido = "pedido".equals(destino);
 		String nomeLimpo = nome.trim();
 		String emailLimpo = email.trim().toLowerCase();
@@ -82,19 +72,17 @@ public class ContaController {
 			Usuario usuario = new Usuario();
 			usuario.setNome(nomeLimpo);
 			usuario.setEmail(emailLimpo);
-			usuario.setSenha(passwordEncoder.encode(senha)); // guarda so o hash
+			usuario.setSenha(passwordEncoder.encode(senha));
 			usuario.setPapel(Papel.CLIENTE);
 
 			try {
 				usuarioRepo.save(usuario);
 				return new ModelAndView("redirect:/login?cadastrado" + (noPedido ? "&pedido" : ""));
 			} catch (DataIntegrityViolationException e) {
-				// duas pessoas cadastrando o mesmo e-mail ao mesmo tempo
 				erro = "Já existe uma conta com este e-mail. Tente entrar.";
 			}
 		}
 
-		// volta para o formulario mantendo nome e e-mail (a senha nunca volta)
 		ModelAndView mv = new ModelAndView("conta/cadastro");
 		mv.addObject("noPedido", noPedido);
 		mv.addObject("erro", erro);
@@ -103,7 +91,6 @@ public class ContaController {
 		return mv;
 	}
 
-	// RequestMapping (qualquer metodo): o Spring Security pode encaminhar um POST para ca
 	@RequestMapping("/acesso-negado")
 	@ResponseStatus(HttpStatus.FORBIDDEN)
 	public String acessoNegado() {
@@ -111,7 +98,6 @@ public class ContaController {
 	}
 
 	private String validar(String nome, String email, String senha, String confirmarSenha) {
-
 		if (nome.isEmpty() || nome.length() > 100) {
 			return "Digite o seu nome.";
 		}
@@ -121,7 +107,6 @@ public class ContaController {
 		if (senha.length() < 8) {
 			return "A senha precisa ter pelo menos 8 caracteres.";
 		}
-		// o BCrypt so considera os primeiros 72 bytes da senha
 		if (senha.getBytes(StandardCharsets.UTF_8).length > 72) {
 			return "A senha é muito longa. Use no máximo 72 caracteres.";
 		}

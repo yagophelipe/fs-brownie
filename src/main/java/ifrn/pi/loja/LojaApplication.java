@@ -27,31 +27,22 @@ import ifrn.pi.loja.repositories.UsuarioRepository;
 
 @SpringBootApplication
 public class LojaApplication {
-
 	private static final Logger LOG = LoggerFactory.getLogger(LojaApplication.class);
 	private static final String SENHA_PADRAO = "trocar-esta-senha";
 
-	// marcador de "o catalogo inicial ja foi cadastrado": o cadastro roda uma unica vez.
-	// (o nome antigo foi mantido para nao cadastrar de novo em bancos que ja existem)
 	private static final String MARCADOR_CATALOGO = "brownies-separados-v3";
 
 	public static void main(String[] args) {
-		// "hoje" (data de entrega) e a hora dos pedidos seguem o fuso da loja, mesmo num servidor em UTC
 		String fuso = System.getenv().getOrDefault("LOJA_FUSO", "America/Fortaleza");
 		TimeZone.setDefault(TimeZone.getTimeZone(fuso));
 		SpringApplication.run(LojaApplication.class, args);
 	}
 
-	/**
-	 * Garante a conta da administradora (dona da loja). Os dados vêm do application.properties
-	 * e são conferidos a cada início: para trocar o e-mail ou a senha do admin, mude lá e reinicie.
-	 */
 	@Bean
 	CommandLineRunner garantirAdministradora(UsuarioRepository usuarioRepo, PasswordEncoder encoder,
 			@Value("${loja.admin.nome}") String nome, @Value("${loja.admin.email}") String email,
 			@Value("${loja.admin.senha}") String senha, @Value("${loja.producao:false}") boolean producao) {
 		return args -> {
-			// na hospedagem o site nao inicia com a senha padrao (ela esta publica no GitHub)
 			if (producao && (SENHA_PADRAO.equals(senha) || senha.length() < 8)) {
 				throw new IllegalStateException(
 						"Defina a variavel de ambiente ADMIN_SENHA com uma senha forte (8 ou mais caracteres) antes de publicar o site.");
@@ -62,7 +53,7 @@ public class LojaApplication {
 			Usuario admin = usuarioRepo.findByEmail(emailLimpo).orElseGet(Usuario::new);
 			admin.setNome(nome);
 			admin.setEmail(emailLimpo);
-			admin.setSenha(encoder.encode(senha)); // no banco fica so o hash
+			admin.setSenha(encoder.encode(senha));
 			admin.setPapel(Papel.ADMIN);
 			usuarioRepo.save(admin);
 
@@ -72,18 +63,10 @@ public class LojaApplication {
 		};
 	}
 
-	/**
-	 * Prepara o catalogo da loja.
-	 * Os PRECOS dos brownies e dos copos sao so de exemplo: ajuste em /admin/produtos.
-	 * As cestas nao tem preco no site (o valor e combinado pelo WhatsApp).
-	 */
 	@Bean
 	CommandLineRunner prepararCatalogo(ProdutoRepository produtoRepo, SaborRepository saborRepo,
 			ConfiguracaoRepository configRepo, JdbcTemplate jdbc) {
 		return args -> {
-
-			// "Cartao de credito" e "Cartao de debito" viraram uma opcao so: "Cartao".
-			// Pedidos antigos sao convertidos para o painel continuar abrindo.
 			try {
 				int convertidos = jdbc.update("update pedido set forma_pagamento = 'CARTAO' "
 						+ "where forma_pagamento in ('CARTAO_CREDITO', 'CARTAO_DEBITO')");
@@ -94,8 +77,6 @@ public class LojaApplication {
 				LOG.warn("Não foi possível conferir a forma de pagamento dos pedidos antigos: {}", e.getMessage());
 			}
 
-			// bancos criados por versoes antigas podem ter a coluna "papel" como enum do MySQL,
-			// que recusaria o perfil FUNCIONARIO; aqui ela passa a ser texto, como no codigo atual
 			try {
 				jdbc.execute("alter table usuario modify papel varchar(20)");
 			} catch (Exception e) {
@@ -111,7 +92,6 @@ public class LojaApplication {
 	}
 
 	private static void catalogoInicial(ProdutoRepository produtoRepo, SaborRepository saborRepo) {
-		// ---- Brownies: UM produto, varios sabores, cada sabor com a sua foto ----
 		Produto brownie = cadastrar(produtoRepo, "Brownie", "Escolha o seu sabor favorito ao abrir o produto.",
 				"10.00", Categoria.BROWNIE, false, "/img/sabores/brigadeiro.jpg");
 
@@ -132,7 +112,6 @@ public class LojaApplication {
 				"Brownie com pedaços de chocolates e confeitos coloridos só por cima.", "10.00", Categoria.BROWNIE,
 				false, "/img/produtos/brownie-variados.jpg");
 
-		// ---- Copos da felicidade ----
 		cadastrar(produtoRepo, "Copo da felicidade de nozes caramelizadas",
 				"Brownie em camadas com brigadeiro cremoso, finalizado com nozes caramelizadas.", "12.00",
 				Categoria.COPO_DA_FELICIDADE, false, "/img/produtos/copo-nozes.jpg");
@@ -143,7 +122,6 @@ public class LojaApplication {
 				"Brownie em camadas com creme de chocolate e morango fresco por cima.", "12.00",
 				Categoria.COPO_DA_FELICIDADE, false, "/img/produtos/copo-morango.jpg");
 
-		// copos novos: troque os NOMES (e confira os preços) em /admin/produtos
 		cadastrar(produtoRepo, "Copo da felicidade (nome a definir 1)",
 				"Brownie em camadas com creme, calda de frutas vermelhas e morango.", "12.00",
 				Categoria.COPO_DA_FELICIDADE, false, "/img/produtos/copo-calda-morango.jpg");
@@ -160,7 +138,6 @@ public class LojaApplication {
 				"Brownie em camadas com creme e morango.", "12.00",
 				Categoria.COPO_DA_FELICIDADE, false, "/img/produtos/copo-morango-camadas.jpg");
 
-		// ---- Cestas personalizadas (sem preco: o valor varia e e combinado pelo WhatsApp) ----
 		cadastrar(produtoRepo, "Cesta Parabéns com balão",
 				"Cesta com brownies, biscoitos, geleia e mimos, laço de cetim e um balão com a mensagem que você escolher.",
 				"0.00", Categoria.CESTA, true, "/img/produtos/cesta-parabens.jpg");
@@ -185,10 +162,8 @@ public class LojaApplication {
 		configRepo.save(marcador);
 	}
 
-	/** Cria o produto se ainda nao existir um com esse nome; devolve o produto (novo ou ja existente). */
 	private static Produto cadastrar(ProdutoRepository repo, String nome, String descricao, String preco,
 			Categoria categoria, boolean permitePersonalizacao, String imagem) {
-
 		Optional<Produto> existente = repo.findFirstByNome(nome);
 		if (existente.isPresent()) {
 			return existente.get();

@@ -9,7 +9,6 @@ import ifrn.pi.loja.models.Pedido;
 import ifrn.pi.loja.models.Produto;
 
 public interface ItemPedidoRepository extends JpaRepository<ItemPedido, Long> {
-
 	List<ItemPedido> findByPedido(Pedido pedido);
 
 	boolean existsByProduto(Produto produto);

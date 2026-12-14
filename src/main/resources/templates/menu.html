@@ -9,7 +9,6 @@
 		<div class="container nav-interno">
 			<a class="marca" th:href="@{/inicio}">FS Brownies</a>
 
-			<!-- so aparece em telas pequenas: carrinho sempre a vista + botao que abre o menu -->
 			<div class="nav-acoes">
 				<a class="carrinho-rapido" th:href="@{/carrinho}">Carrinho<span class="contador"
 					th:if="${qtdCarrinho != null and qtdCarrinho > 0}" th:text="${qtdCarrinho}">2</span></a>

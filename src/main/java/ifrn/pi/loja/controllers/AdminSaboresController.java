@@ -21,14 +21,9 @@ import ifrn.pi.loja.repositories.ProdutoRepository;
 import ifrn.pi.loja.repositories.SaborRepository;
 import ifrn.pi.loja.servicos.ImagemService;
 
-/**
- * Painel da loja: sabores de um produto, cada um com a sua foto.
- * Na loja, o cliente escolhe o sabor numa caixinha e a foto do produto troca.
- */
 @Controller
 @RequestMapping("/admin/produtos/{idProduto}/sabores")
 public class AdminSaboresController {
-
 	@Autowired
 	private ProdutoRepository produtoRepo;
 
@@ -40,7 +35,6 @@ public class AdminSaboresController {
 
 	@GetMapping
 	public ModelAndView listar(@PathVariable Long idProduto) {
-
 		Optional<Produto> opt = produtoRepo.findById(idProduto);
 
 		if (opt.isEmpty()) {
@@ -57,7 +51,6 @@ public class AdminSaboresController {
 	public String adicionar(@PathVariable Long idProduto, @RequestParam String nome,
 			@RequestParam(required = false) MultipartFile arquivo, @RequestParam(required = false) String linkImagem,
 			RedirectAttributes redirect) {
-
 		Optional<Produto> opt = produtoRepo.findById(idProduto);
 		if (opt.isEmpty()) {
 			return "redirect:/admin/produtos";
@@ -96,13 +89,11 @@ public class AdminSaboresController {
 	public String trocarFoto(@PathVariable Long idProduto, @PathVariable Long idSabor,
 			@RequestParam(required = false) MultipartFile arquivo, @RequestParam(required = false) String linkImagem,
 			@RequestParam(required = false) String removerImagem, RedirectAttributes redirect) {
-
 		Optional<Produto> optProduto = produtoRepo.findById(idProduto);
 		if (optProduto.isEmpty()) {
 			return "redirect:/admin/produtos";
 		}
 
-		// so mexe em sabor que pertence a este produto
 		Optional<Sabor> opt = saborRepo.findByIdAndProduto(idSabor, optProduto.get());
 		if (opt.isEmpty()) {
 			return voltar(idProduto);
@@ -131,7 +122,6 @@ public class AdminSaboresController {
 
 	@PostMapping("/{idSabor}/remover")
 	public String remover(@PathVariable Long idProduto, @PathVariable Long idSabor, RedirectAttributes redirect) {
-
 		Optional<Produto> optProduto = produtoRepo.findById(idProduto);
 		if (optProduto.isEmpty()) {
 			return "redirect:/admin/produtos";
@@ -148,7 +138,6 @@ public class AdminSaboresController {
 		return voltar(idProduto);
 	}
 
-	// foto maior que o limite do application.properties
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public String arquivoGrandeDemais() {
 		return "redirect:/admin/produtos?imagemGrande";

@@ -40,7 +40,6 @@
 			</ol>
 		</section>
 
-		<!-- Apresentacao dos produtos (SEM preco). Cada um leva para a loja. -->
 		<section th:each="s : ${secoes}">
 			<div class="secao-topo">
 				<h2 th:text="${s.key.descricao}">Brownies</h2>
@@ -50,14 +49,12 @@
 					<article th:replace="~{fragmentos :: cardApresentacao(${p})}"></article>
 				</th:block>
 			</div>
-			<!-- embaixo e a esquerda dos produtos -->
 			<div class="secao-rodape">
 				<a class="btn btn-loja" th:href="@{/loja(categoria=${s.key.name()})}"
 					th:text="'Ver ' + ${#strings.toLowerCase(s.key.descricao)} + ' na loja'">Ver brownies na loja</a>
 			</div>
 		</section>
 
-		<!-- Final da pagina -->
 		<section class="chamada-final" aria-labelledby="chamada-titulo">
 			<h2 id="chamada-titulo">Vamos adoçar o seu dia?</h2>
 			<div class="botoes botoes-centro">

@@ -20,7 +20,6 @@ import ifrn.pi.loja.repositories.ProdutoRepository;
 @Controller
 @RequestMapping("/carrinho")
 public class CarrinhoController {
-
 	@Autowired
 	private ProdutoRepository produtoRepo;
 
@@ -29,7 +28,6 @@ public class CarrinhoController {
 
 	@GetMapping
 	public ModelAndView ver() {
-
 		ModelAndView mv = new ModelAndView("carrinho/ver");
 		mv.addObject("itens", carrinho.getItens());
 		mv.addObject("total", carrinho.getTotal());
@@ -41,7 +39,6 @@ public class CarrinhoController {
 	public String adicionar(@PathVariable Long idProduto, @RequestParam(defaultValue = "1") int quantidade,
 			@RequestParam(required = false) String sabor, @RequestParam(required = false) String personalizacao,
 			RedirectAttributes redirect) {
-
 		Optional<Produto> opt = produtoRepo.findById(idProduto);
 
 		if (opt.isEmpty() || !opt.get().isDisponivel()) {
@@ -50,33 +47,28 @@ public class CarrinhoController {
 
 		Produto produto = opt.get();
 
-		// cestas nao tem preco no site: o pedido e feito pelo WhatsApp (a pagina do produto tem o botao)
 		if (produto.getCategoria() != null && produto.getCategoria().isPrecoSobConsulta()) {
 			return "redirect:/loja/" + idProduto;
 		}
 
 		String texto = personalizacao == null ? "" : personalizacao.trim();
-		// o banco guarda ate 1000 letras na personalizacao (o sabor tambem entra nela)
 		if (texto.length() > 800) {
 			texto = texto.substring(0, 800);
 		}
 		String nomeNoAviso = produto.getNome();
 
-		// produto com sabores: o cliente precisa escolher um dos sabores cadastrados
 		List<String> sabores = produto.getListaSabores();
 		if (!sabores.isEmpty()) {
 			if (sabor == null || !sabores.contains(sabor)) {
 				redirect.addFlashAttribute("erroSabor", true);
 				return "redirect:/loja/" + idProduto;
 			}
-			// o sabor segue com o item (carrinho, pedido e painel). Sabores diferentes viram linhas separadas.
 			texto = "Sabor: " + sabor + (texto.isEmpty() ? "" : "\n" + texto);
 			nomeNoAviso = produto.getNome() + " (" + sabor + ")";
 		}
 
 		carrinho.adicionar(produto, limitar(quantidade), texto);
 
-		// volta para a loja para o cliente continuar escolhendo, com um aviso (aparece uma vez so)
 		redirect.addFlashAttribute("adicionadoNome", nomeNoAviso);
 
 		return "redirect:/loja";
@@ -84,8 +76,6 @@ public class CarrinhoController {
 
 	@PostMapping("/atualizar/{indice}")
 	public String atualizar(@PathVariable int indice, @RequestParam(defaultValue = "1") int quantidade) {
-
-		// chamado sozinho sempre que o cliente muda a quantidade; menor que 1 remove a linha
 		carrinho.atualizar(indice, quantidade > 99 ? 99 : quantidade);
 
 		return "redirect:/carrinho";
@@ -93,7 +83,6 @@ public class CarrinhoController {
 
 	@PostMapping("/remover/{indice}")
 	public String remover(@PathVariable int indice) {
-
 		carrinho.remover(indice);
 
 		return "redirect:/carrinho";
@@ -101,7 +90,6 @@ public class CarrinhoController {
 
 	@PostMapping("/limpar")
 	public String limpar() {
-
 		carrinho.limpar();
 
 		return "redirect:/carrinho";

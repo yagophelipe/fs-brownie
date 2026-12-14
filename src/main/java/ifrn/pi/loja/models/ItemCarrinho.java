@@ -3,12 +3,7 @@ package ifrn.pi.loja.models;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/**
- * Linha do carrinho. Guarda so os dados necessarios (nao a entidade Produto),
- * porque o carrinho vive na sessao HTTP e nao no banco.
- */
 public class ItemCarrinho implements Serializable {
-
 	private static final long serialVersionUID = 1L;
 
 	private Long produtoId;

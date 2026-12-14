@@ -1,10 +1,3 @@
-/*
- * Endereco de entrega (pedidos/checkout.html)
- *  1) mascara do CEP (00000-000);
- *  2) CEP completo -> preenche rua, bairro e cidade sozinho (ViaCEP, gratuito);
- *  3) busca do Google Maps (so aparece se houver chave em loja.google-maps-api-key).
- * Tudo e opcional: sem JavaScript ou sem internet o formulario continua funcionando.
- */
 (function () {
   'use strict';
 
@@ -34,7 +27,6 @@
     return digitos.length > 5 ? digitos.slice(0, 5) + '-' + digitos.slice(5) : digitos;
   }
 
-  // ---------------------------------------------------------------- CEP + ViaCEP
   cep.value = formatarCep(soDigitos(cep.value));
 
   cep.addEventListener('input', function () {
@@ -74,7 +66,6 @@
       });
   }
 
-  // ---------------------------------------------------------------- Google Maps (opcional)
   var chave = form.getAttribute('data-google-key');
   var blocoBusca = document.getElementById('busca-google-bloco');
   var localBusca = document.getElementById('busca-google-local');
@@ -85,7 +76,7 @@
 
   function carregarGoogle(chaveApi) {
     window.iniciarBuscaEndereco = montarBusca;
-    window.gm_authFailure = esconderBusca; // chave invalida ou sem permissao
+    window.gm_authFailure = esconderBusca;
 
     var script = document.createElement('script');
     script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(chaveApi)
@@ -114,7 +105,6 @@
     }).catch(esconderBusca);
   }
 
-  // o Google devolve o endereco em pedacos ("route" = rua, "street_number" = numero...)
   function preencherComGoogle(componentes) {
     var p = {};
     componentes.forEach(function (componente) {
@@ -134,7 +124,7 @@
 
     if (p.postal_code) {
       cep.value = formatarCep(soDigitos(p.postal_code));
-      ultimaBusca = soDigitos(cep.value); // ja temos o endereco: nao precisa consultar o ViaCEP
+      ultimaBusca = soDigitos(cep.value);
     }
 
     dizer('Endereço preenchido pelo Google Maps. Confira os campos abaixo.');

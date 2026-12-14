@@ -1,7 +1,3 @@
-/*
- * Botoes "Copiar": <button data-copiar="id-do-elemento"> copia o texto daquele elemento.
- * Usado na confirmacao do pedido, para copiar a chave Pix e o codigo "copia e cola".
- */
 (function () {
   'use strict';
 
@@ -22,7 +18,6 @@
       setTimeout(function () { botao.textContent = original; }, 2000);
     }
 
-    // plano B para navegadores sem a area de transferencia moderna
     function alternativa() {
       try {
         var campo = document.createElement('textarea');

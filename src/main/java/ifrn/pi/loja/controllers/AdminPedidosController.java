@@ -16,13 +16,9 @@ import ifrn.pi.loja.models.StatusPedido;
 import ifrn.pi.loja.repositories.ItemPedidoRepository;
 import ifrn.pi.loja.repositories.PedidoRepository;
 
-/**
- * Painel da loja: acompanhamento dos pedidos.
- */
 @Controller
 @RequestMapping("/admin/pedidos")
 public class AdminPedidosController {
-
 	@Autowired
 	private PedidoRepository pedidoRepo;
 
@@ -31,7 +27,6 @@ public class AdminPedidosController {
 
 	@GetMapping
 	public ModelAndView listar() {
-
 		ModelAndView mv = new ModelAndView("admin/pedidos/lista");
 		mv.addObject("pedidos", pedidoRepo.findAllByOrderByDataHoraDesc());
 		return mv;
@@ -40,7 +35,6 @@ public class AdminPedidosController {
 
 	@GetMapping("/{id}")
 	public ModelAndView detalhar(@PathVariable Long id) {
-
 		Optional<Pedido> opt = pedidoRepo.findById(id);
 
 		if (opt.isEmpty()) {
@@ -59,7 +53,6 @@ public class AdminPedidosController {
 
 	@PostMapping("/{id}/status")
 	public String alterarStatus(@PathVariable Long id, @RequestParam StatusPedido status) {
-
 		Optional<Pedido> opt = pedidoRepo.findById(id);
 
 		if (opt.isPresent()) {

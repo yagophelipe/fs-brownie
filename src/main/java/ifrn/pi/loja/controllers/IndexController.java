@@ -16,27 +16,22 @@ import ifrn.pi.loja.repositories.ProdutoRepository;
 
 @Controller
 public class IndexController {
-
 	@Autowired
 	private ProdutoRepository produtoRepo;
 
-	// e-mail de contato da loja (opcional) mostrado na Politica de Privacidade
 	@Value("${loja.email-contato:}")
 	private String emailContato;
 
-	// Primeira pagina: mostra a logo antes de abrir a loja
 	@GetMapping("/")
 	public String abertura() {
 		return "splash";
 	}
 
-	// Sobre nos: a historia da loja
 	@GetMapping("/sobre")
 	public String sobre() {
 		return "sobre";
 	}
 
-	// Politica de Privacidade (LGPD): quais dados a loja guarda, para que e como pedir acesso ou exclusao
 	@GetMapping("/privacidade")
 	public ModelAndView privacidade() {
 		ModelAndView mv = new ModelAndView("privacidade");
@@ -44,10 +39,8 @@ public class IndexController {
 		return mv;
 	}
 
-	// Pagina inicial da loja: apresenta os produtos (sem preco), uma vitrine por categoria
 	@GetMapping("/inicio")
 	public ModelAndView inicio() {
-
 		Map<Categoria, List<Produto>> secoes = new LinkedHashMap<>();
 
 		for (Categoria categoria : Categoria.values()) {

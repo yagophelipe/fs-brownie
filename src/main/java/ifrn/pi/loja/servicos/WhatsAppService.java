@@ -17,15 +17,8 @@ import org.springframework.web.client.RestClientResponseException;
 
 import ifrn.pi.loja.models.Pedido;
 
-/**
- * Envia mensagens de WhatsApp pelo WhatsApp Business Platform (API oficial da Meta).
- * Mensagem iniciada pela loja tem que usar um MODELO (template) aprovado pela Meta.
- * Sem token e sem o id do numero no application.properties, este servico fica desligado
- * e nao faz nada (o painel continua tendo o botao para avisar o cliente manualmente).
- */
 @Service
 public class WhatsAppService {
-
 	private static final Logger LOG = LoggerFactory.getLogger(WhatsAppService.class);
 
 	@Value("${loja.whatsapp-api.token:}")
@@ -56,13 +49,7 @@ public class WhatsAppService {
 		return token != null && !token.isBlank() && numeroId != null && !numeroId.isBlank();
 	}
 
-	/**
-	 * Modelo esperado (crie em business.facebook.com > Gerenciador do WhatsApp > Modelos de mensagem):
-	 * "Olá, {{1}}! Recebemos o seu pedido na FS Brownies. Total: {{2}}. Pagamento: {{3}}.
-	 *  Em breve entraremos em contato para confirmar a entrega. Obrigada pela preferência!"
-	 */
 	public void avisarPedidoRecebido(Pedido pedido) {
-
 		if (!ativo()) {
 			return;
 		}
@@ -103,7 +90,6 @@ public class WhatsAppService {
 			LOG.info("WhatsApp de confirmacao enviado para o cliente do pedido {}.", pedido.getId());
 
 		} catch (RestClientResponseException e) {
-			// a Meta explica o motivo no corpo da resposta (token vencido, modelo nao aprovado...)
 			LOG.warn("WhatsApp do pedido {} recusado ({}): {}", pedido.getId(), e.getStatusCode().value(),
 					e.getResponseBodyAsString());
 		} catch (RestClientException e) {
@@ -112,7 +98,6 @@ public class WhatsAppService {
 	}
 
 	private Map<String, String> parametro(String texto) {
-		// a Meta nao aceita quebra de linha, tabulacao nem muitos espacos seguidos num parametro
 		String limpo = texto == null ? "" : texto.replaceAll("[\\r\\n\\t]+", " ").replaceAll(" {2,}", " ").trim();
 		if (limpo.isEmpty()) {
 			limpo = "-";

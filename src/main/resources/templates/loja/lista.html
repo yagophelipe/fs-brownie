@@ -6,7 +6,6 @@
 
 	<main class="container">
 
-		<!-- aparece uma vez, logo depois de adicionar um produto ao carrinho -->
 		<div class="aviso-ok aviso-carrinho" role="status" th:if="${adicionadoNome != null}">
 			<span><strong th:text="${adicionadoNome}">Brownie</strong> foi adicionado ao carrinho!</span>
 			<a class="btn btn-pequeno" th:href="@{/carrinho}">Ver carrinho</a>
@@ -21,7 +20,6 @@
 				th:classappend="${c == categoriaSelecionada} ? 'ativo'" th:text="${c.nomeCurto}">Brownies</a>
 		</nav>
 
-		<!-- um grupo para cada categoria que tenha produtos -->
 		<section th:each="s : ${secoes}" th:attr="aria-labelledby='cat-' + ${s.key.name()}">
 			<div class="secao-topo secao-topo-compacta">
 				<h2 th:id="'cat-' + ${s.key.name()}" th:text="${s.key.descricao}">Brownies</h2>

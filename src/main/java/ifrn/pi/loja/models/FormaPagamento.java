@@ -1,7 +1,6 @@
 package ifrn.pi.loja.models;
 
 public enum FormaPagamento {
-
 	PIX("Pix", "💠", "Depois de enviar o pedido você recebe a chave Pix e o código para copiar e colar no app do seu banco."),
 	DINHEIRO("Dinheiro", "💵", "Pagamento em dinheiro na entrega. Diga abaixo se precisa de troco."),
 	CARTAO("Cartão", "💳", "Pagamento na entrega, pela maquininha.");

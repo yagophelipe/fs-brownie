@@ -10,13 +10,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-/**
- * Conta de quem se cadastrou na loja (cliente) ou da administradora.
- * A senha NUNCA fica guardada em texto: so o "hash" BCrypt.
- */
 @Entity
 public class Usuario {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -27,7 +22,6 @@ public class Usuario {
 	@Column(length = 150, unique = true, nullable = false)
 	private String email;
 
-	// hash BCrypt (60 caracteres), nunca a senha de verdade
 	@Column(length = 100, nullable = false)
 	private String senha;
 
@@ -85,7 +79,6 @@ public class Usuario {
 		this.criadoEm = criadoEm;
 	}
 
-	// de proposito sem a senha
 	@Override
 	public String toString() {
 		return "Usuario [id=" + id + ", nome=" + nome + ", email=" + email + ", papel=" + papel + "]";

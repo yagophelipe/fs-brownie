@@ -1,7 +1,6 @@
 package ifrn.pi.loja.models;
 
 public enum StatusPedido {
-
 	PENDENTE("Pendente"),
 	EM_PREPARO("Em preparo"),
 	SAIU_PARA_ENTREGA("Saiu para entrega"),

@@ -17,7 +17,6 @@ import jakarta.persistence.OrderBy;
 
 @Entity
 public class Produto {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -29,24 +28,18 @@ public class Produto {
 
 	private BigDecimal preco;
 
-	// varchar de proposito: assim novas categorias podem ser criadas sem mexer na tabela
 	@Enumerated(EnumType.STRING)
 	@Column(length = 30, columnDefinition = "varchar(30)")
 	private Categoria categoria;
 
-	// sabores deste produto (cada um com a sua foto). Cadastrados em /admin/produtos/{id}/sabores.
-	// "mappedBy": quem manda no banco e o Sabor, entao salvar o produto NUNCA apaga sabores.
 	@OneToMany(mappedBy = "produto", fetch = FetchType.EAGER)
 	@OrderBy("nome")
 	private List<Sabor> sabores = new ArrayList<>();
 
-	// caminho da foto (ex.: /img/produtos/cesta.jpg) ou endereco https://...; vazio = mostra um icone
 	private String imagem;
 
-	// true = o cliente pode escrever como quer o produto (itens, cartao)
 	private boolean permitePersonalizacao;
 
-	// false = produto escondido da loja (mas continua no historico dos pedidos)
 	private boolean disponivel = true;
 
 	public Long getId() {
@@ -97,7 +90,6 @@ public class Produto {
 		this.sabores = sabores;
 	}
 
-	// nao vira coluna: so os nomes dos sabores (vazio = produto sem sabores)
 	public List<String> getListaSabores() {
 		List<String> nomes = new ArrayList<>();
 		if (sabores != null) {

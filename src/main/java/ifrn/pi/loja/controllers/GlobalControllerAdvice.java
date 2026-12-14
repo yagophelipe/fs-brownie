@@ -12,16 +12,11 @@ import ifrn.pi.loja.config.UsuarioLogado;
 import ifrn.pi.loja.models.Carrinho;
 import jakarta.servlet.http.HttpServletRequest;
 
-/**
- * Dados que o menu e o rodape precisam em TODAS as paginas.
- */
 @ControllerAdvice
 public class GlobalControllerAdvice {
-
 	@Autowired
 	private Carrinho carrinho;
 
-	// valores definidos no application.properties
 	@Value("${loja.whatsapp}")
 	private String whatsapp;
 
@@ -36,13 +31,11 @@ public class GlobalControllerAdvice {
 		return carrinho.getQuantidadeTotal();
 	}
 
-	// endereco da pagina aberta (ex.: /loja/3), usado para destacar o item atual do menu
 	@ModelAttribute("caminhoAtual")
 	public String caminhoAtual(HttpServletRequest request) {
 		return request.getRequestURI();
 	}
 
-	// primeiro nome de quem esta logado (null = visitante sem cadastro)
 	@ModelAttribute("usuarioNome")
 	public String usuarioNome() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -58,8 +51,6 @@ public class GlobalControllerAdvice {
 		return temPapel("ROLE_ADMIN");
 	}
 
-	// endereco do painel no menu: a administradora abre nos produtos; o funcionario, nos pedidos;
-	// clientes e visitantes nao veem o link (null)
 	@ModelAttribute("linkPainel")
 	public String linkPainel() {
 		if (temPapel("ROLE_ADMIN")) {
