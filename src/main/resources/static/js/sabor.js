@@ -1,8 +1,3 @@
-/*
- * Pagina do produto com sabores (loja/detalhes.html):
- * ao escolher um sabor na caixinha, a foto do produto troca para a foto desse sabor.
- * Sabor sem foto (ou nenhum sabor escolhido) mostra a foto padrao do produto.
- */
 (function () {
   'use strict';
 
@@ -29,7 +24,6 @@
     }
   }
 
-  // baixa as fotos de todos os sabores de antemao, para a troca ser instantanea
   function carregarTodas() {
     if (jaCarregou) { return; }
     jaCarregou = true;

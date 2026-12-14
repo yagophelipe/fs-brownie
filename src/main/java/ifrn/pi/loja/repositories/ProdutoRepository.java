@@ -9,7 +9,6 @@ import ifrn.pi.loja.models.Categoria;
 import ifrn.pi.loja.models.Produto;
 
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
-
 	List<Produto> findByCategoriaAndDisponivelTrueOrderByNome(Categoria categoria);
 
 	Optional<Produto> findFirstByNome(String nome);

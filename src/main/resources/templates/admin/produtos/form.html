@@ -10,7 +10,6 @@
 
 		<div class="form-previa">
 
-			<!-- o token CSRF tambem vai no endereco: formularios com arquivo precisam disso -->
 			<form class="painel" th:action="@{/admin/produtos(${_csrf.parameterName}=${_csrf.token})}"
 				th:object="${produto}" method="post" enctype="multipart/form-data">
 
@@ -87,7 +86,6 @@
 
 			</form>
 
-			<!-- a telinha: mostra a imagem escolhida, do jeito que aparece nos cards da loja -->
 			<aside class="painel previa" aria-labelledby="previa-titulo">
 				<h2 id="previa-titulo">Prévia da imagem</h2>
 				<div class="previa-foto" id="previa" th:attr="data-atual=${produto.imagem}">
@@ -130,7 +128,6 @@
 				legenda.textContent = texto;
 			}
 
-			// sem escolha nova: mostra a foto que o produto ja tem (ou nada)
 			function voltar() {
 				if (remover && remover.checked) { mostrar(null, 'A foto atual será removida ao salvar.'); }
 				else if (atual) { mostrar(atual, 'Foto atual do produto.'); }
@@ -180,7 +177,6 @@
 				});
 			}
 
-			// ao abrir: se ja existe link no campo, mostra ele; senao a foto atual
 			if (link.value.trim()) { mostrar(link.value.trim(), 'Foto atual do produto.'); } else { voltar(); }
 		})();
 	</script>

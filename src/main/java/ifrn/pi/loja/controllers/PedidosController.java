@@ -40,14 +40,9 @@ import ifrn.pi.loja.servicos.Telefones;
 import ifrn.pi.loja.servicos.WhatsAppService;
 import jakarta.servlet.http.HttpSession;
 
-/**
- * Finalizacao da compra: entrega e pagamento, gravacao do pedido e confirmacao.
- */
 @Controller
 @RequestMapping("/pedidos")
 public class PedidosController {
-
-	// sugestoes que aparecem quando o cliente digita o bairro (o cliente pode escrever outro)
 	private static final List<String> BAIRROS_SUGERIDOS = List.of("Centro", "Alto da Beleza", "Boi Esperança");
 
 	@Autowired
@@ -71,24 +66,20 @@ public class PedidosController {
 	@Autowired
 	private WhatsAppService whatsApp;
 
-	// chave publica do Google Maps (application.properties). Vazia = busca do Google desligada
 	@Value("${loja.google-maps-api-key:}")
 	private String googleMapsKey;
 
 	@GetMapping("/finalizar")
 	public ModelAndView finalizar(Pedido pedido, HttpSession session) {
-
 		if (carrinho.isVazio()) {
 			return new ModelAndView("redirect:/carrinho");
 		}
 
-		// Antes de enviar o pedido: entrar, criar conta ou continuar sem cadastro
 		UsuarioLogado usuario = usuarioLogado();
 		if (usuario == null && !escolheuSemCadastro(session)) {
 			return new ModelAndView("redirect:/login?pedido");
 		}
 
-		// quem tem conta ja ve o nome preenchido
 		if (usuario != null && vazio(pedido.getNomeCliente())) {
 			pedido.setNomeCliente(usuario.getNome());
 		}
@@ -96,7 +87,6 @@ public class PedidosController {
 		return checkout(pedido, null);
 	}
 
-	// "Continuar sem cadastro": lembra a escolha nesta sessao e segue para a entrega
 	@GetMapping("/convidado")
 	public String continuarSemCadastro(HttpSession session) {
 		session.setAttribute("convidado", true);
@@ -106,24 +96,21 @@ public class PedidosController {
 	@PostMapping
 	@Transactional
 	public ModelAndView salvar(Pedido pedido, HttpSession session) {
-
 		if (carrinho.isVazio()) {
 			return new ModelAndView("redirect:/carrinho");
 		}
 
-		// o servidor tambem confere: sem conta e sem ter escolhido "sem cadastro", nao envia
 		if (usuarioLogado() == null && !escolheuSemCadastro(session)) {
 			return new ModelAndView("redirect:/login?pedido");
 		}
 
-		// Monta os itens a partir do banco: o preco vem do cadastro, nunca do navegador
 		List<ItemPedido> itens = new ArrayList<>();
 		BigDecimal total = BigDecimal.ZERO;
 
 		for (ItemCarrinho ic : carrinho.getItens()) {
 			Optional<Produto> opt = produtoRepo.findById(ic.getProdutoId());
 			if (opt.isEmpty() || !opt.get().isDisponivel()) {
-				continue; // produto saiu da loja enquanto estava no carrinho
+				continue;
 			}
 
 			Produto produto = opt.get();
@@ -142,13 +129,11 @@ public class PedidosController {
 			return new ModelAndView("redirect:/carrinho");
 		}
 
-		// entrega e pagamento: se algo estiver errado, volta ao formulario com a mensagem e os dados preenchidos
 		String erro = validar(pedido, total);
 		if (erro != null) {
 			return checkout(pedido, erro);
 		}
 
-		// Campos controlados pelo servidor (o formulario nao pode alterar)
 		pedido.setId(null);
 		pedido.setDataHora(LocalDateTime.now());
 		pedido.setStatus(StatusPedido.PENDENTE);
@@ -162,10 +147,8 @@ public class PedidosController {
 
 		carrinho.limpar();
 
-		// so quem acabou de fazer o pedido consegue abrir a confirmacao
 		session.setAttribute("ultimoPedido", pedido.getId());
 
-		// avisa o cliente no WhatsApp (depois que o pedido estiver salvo, em segundo plano)
 		eventos.publishEvent(new PedidoRecebido(pedido.getId()));
 
 		return new ModelAndView("redirect:/pedidos/" + pedido.getId() + "/confirmacao");
@@ -173,7 +156,6 @@ public class PedidosController {
 
 	@GetMapping("/{id}/confirmacao")
 	public ModelAndView confirmacao(@PathVariable Long id, HttpSession session) {
-
 		Optional<Pedido> opt = pedidoRepo.findById(id);
 
 		if (opt.isEmpty() || !id.equals(session.getAttribute("ultimoPedido"))) {
@@ -186,26 +168,20 @@ public class PedidosController {
 		mv.addObject("pedido", pedido);
 		mv.addObject("itens", itemRepo.findByPedido(pedido));
 
-		// Pix: chave da loja e codigo "copia e cola" ja com o valor do pedido (null = nao configurado)
 		mv.addObject("pixChave", pix.chave());
 		mv.addObject("pixCopiaECola",
 				pedido.getFormaPagamento() == FormaPagamento.PIX ? pix.copiaECola(pedido.getTotal()) : null);
 
-		// texto que ja vem escrito quando o cliente abre o WhatsApp da loja
 		String nome = pedido.getNomeCliente();
 		mv.addObject("mensagemWhatsapp", pedido.getFormaPagamento() == FormaPagamento.PIX
 				? "Olá! Sou " + nome + " e fiz um pedido pelo site. Segue o comprovante do Pix."
 				: "Olá! Sou " + nome + " e acabei de fazer um pedido no site.");
 
-		// true quando o envio automatico de WhatsApp esta configurado
 		mv.addObject("avisoAutomatico", whatsApp.ativo());
 		return mv;
 	}
 
-	// ---------------------------------------------------------------- apoio
-
 	private ModelAndView checkout(Pedido pedido, String erro) {
-
 		BigDecimal total = carrinho.getTotal();
 
 		ModelAndView mv = new ModelAndView("pedidos/checkout");
@@ -222,40 +198,33 @@ public class PedidosController {
 		return mv;
 	}
 
-	/** Devolve a mensagem de erro (ou null se esta tudo certo) e ajusta CEP e troco no proprio pedido. */
 	private String validar(Pedido pedido, BigDecimal total) {
-
 		if (vazio(pedido.getNomeCliente()) || vazio(pedido.getTelefone()) || vazio(pedido.getRua())
 				|| vazio(pedido.getNumero()) || vazio(pedido.getBairro()) || pedido.getDataEntrega() == null) {
 			return "Preencha o seu nome, o WhatsApp, a rua, o número, o bairro e o dia da entrega.";
 		}
 
-		// o servidor tambem confere o tamanho (o limite do formulario pode ser burlado)
 		if (longo(pedido.getNomeCliente(), 120) || longo(pedido.getTelefone(), 30) || longo(pedido.getRua(), 150)
 				|| longo(pedido.getNumero(), 20) || longo(pedido.getBairro(), 100) || longo(pedido.getCidade(), 100)
 				|| longo(pedido.getComplemento(), 200) || longo(pedido.getObservacoes(), 1000)) {
 			return "Algum campo ficou grande demais. Confira o endereço e as observações.";
 		}
 
-		// o dia da entrega tem que ser de hoje ate 2 anos para frente
 		LocalDate hoje = LocalDate.now();
 		if (pedido.getDataEntrega().isBefore(hoje) || pedido.getDataEntrega().isAfter(hoje.plusYears(2))) {
 			return "Escolha um dia de entrega a partir de hoje.";
 		}
 
-		// o aviso de confirmacao vai para este numero
 		if (Telefones.paraWhatsapp(pedido.getTelefone()) == null) {
 			return "Digite o WhatsApp com DDD, por exemplo (84) 99999-9999.";
 		}
 
-		// CEP: so numeros, 8 digitos; guarda no formato 00000-000
 		String cep = pedido.getCep() == null ? "" : pedido.getCep().replaceAll("\\D", "");
 		if (cep.length() != 8) {
 			return "Digite um CEP com 8 números.";
 		}
 		pedido.setCep(cep.substring(0, 5) + "-" + cep.substring(5));
 
-		// pagamento
 		FormaPagamento forma = pedido.getFormaPagamento();
 		if (forma == null) {
 			return "Escolha a forma de pagamento.";
@@ -279,7 +248,6 @@ public class PedidosController {
 				pedido.setTrocoPara(null);
 			}
 		} else {
-			// troco so existe no pagamento em dinheiro
 			pedido.setPrecisaTroco(null);
 			pedido.setTrocoPara(null);
 		}

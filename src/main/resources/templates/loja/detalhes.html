@@ -11,7 +11,6 @@
 
 		<div class="detalhe">
 
-			<!-- a foto: nos produtos com sabores ela troca quando o cliente escolhe o sabor (sabor.js) -->
 			<div class="foto" id="foto-produto" th:attr="data-padrao=${produto.imagem}">
 				<img id="foto-img" th:if="${!#strings.isEmpty(produto.imagem)}" th:src="@{${produto.imagem}}" th:alt="${produto.nome}">
 				<img id="foto-img" th:if="${#strings.isEmpty(produto.imagem)}" hidden alt="">
@@ -23,16 +22,13 @@
 				<span class="categoria" th:text="${produto.categoria.descricao}">Brownies</span>
 				<h1 th:text="${produto.nome}">Nome do produto</h1>
 
-				<!-- cestas nao mostram preco -->
 				<p th:unless="${produto.categoria.precoSobConsulta}">
 					<span class="etiqueta grande"
 						th:text="'R$ ' + ${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 12,00</span>
 				</p>
 
-				<!-- produto COM sabores: no lugar da descricao, o cliente escolhe o sabor (caixinha abaixo) -->
 				<p class="descricao" th:if="${produto.listaSabores.isEmpty()}" th:text="${produto.descricao}">Descrição do produto.</p>
 
-				<!-- ===== CESTAS: sem preco e sem carrinho; o pedido e combinado pelo WhatsApp ===== -->
 				<th:block th:if="${produto.categoria.precoSobConsulta}">
 					<div class="aviso-preco">
 						O valor desta cesta varia de acordo com o que você quiser colocar nela. Conte o que você imagina
@@ -43,11 +39,9 @@
 						th:href="@{${waUrl}(text=${waTexto})}">Pedir pelo WhatsApp</a>
 				</th:block>
 
-				<!-- ===== demais produtos: carrinho ===== -->
 				<form th:unless="${produto.categoria.precoSobConsulta}"
 					th:action="@{/carrinho/adicionar/{id}(id=${produto.id})}" method="post">
 
-					<!-- caixinha de selecao dos sabores: ao escolher, a foto de cima troca -->
 					<div class="campo" th:if="${!produto.listaSabores.isEmpty()}">
 						<label for="sabor">Escolha o sabor</label>
 						<p class="aviso-erro" role="alert" th:if="${erroSabor != null}">Escolha um sabor para continuar.</p>
@@ -58,7 +52,6 @@
 						</select>
 					</div>
 
-					<!-- produto personalizavel SEM sabores -->
 					<div class="campo" th:if="${produto.permitePersonalizacao and produto.listaSabores.isEmpty()}">
 						<label for="personalizacao">Personalize do seu jeito</label>
 						<textarea id="personalizacao" name="personalizacao" rows="5" maxlength="500"
@@ -66,7 +59,6 @@
 						<p class="ajuda">Conte os sabores, os itens e o texto do cartão (até 500 caracteres).</p>
 					</div>
 
-					<!-- produto com sabores E personalizavel: observacao opcional -->
 					<div class="campo" th:if="${produto.permitePersonalizacao and !produto.listaSabores.isEmpty()}">
 						<label for="personalizacao">Observação (opcional)</label>
 						<textarea id="personalizacao" name="personalizacao" rows="3" maxlength="400"

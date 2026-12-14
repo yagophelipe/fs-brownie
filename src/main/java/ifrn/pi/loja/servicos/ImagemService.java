@@ -10,23 +10,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Guarda e valida as fotos enviadas pelo painel (de produtos e de sabores).
- * As fotos ficam na pasta de uploads e sao entregues em /uploads/produtos/...
- */
 @Service
 public class ImagemService {
-
 	public static final String PREFIXO_UPLOADS = "/uploads/produtos/";
 
 	@Value("${loja.uploads.pasta}")
 	private String pastaUploads;
 
-	/**
-	 * Decide qual sera a foto depois do formulario. Prioridade:
-	 * 1) arquivo enviado, 2) link da internet, 3) "remover foto", 4) continua a foto atual.
-	 * Lanca IllegalArgumentException com uma mensagem amigavel se algo estiver errado.
-	 */
 	public String escolher(String atual, MultipartFile arquivo, String link, boolean remover) {
 		if (arquivo != null && !arquivo.isEmpty()) {
 			return salvarArquivo(arquivo);
@@ -40,12 +30,10 @@ public class ImagemService {
 		return atual;
 	}
 
-	/** Grava a foto na pasta de uploads com um nome novo e devolve o endereco para guardar. */
 	public String salvarArquivo(MultipartFile arquivo) {
 		try {
 			byte[] bytes = arquivo.getBytes();
 
-			// confere o conteudo de verdade (nao confia no nome nem no tipo que o navegador informou)
 			String extensao = detectarExtensao(bytes);
 			if (extensao == null) {
 				throw new IllegalArgumentException("Envie uma imagem JPG, PNG, WEBP ou GIF.");
@@ -54,7 +42,6 @@ public class ImagemService {
 			Path pasta = Paths.get(pastaUploads, "produtos").toAbsolutePath().normalize();
 			Files.createDirectories(pasta);
 
-			// nome gerado pelo servidor: evita nomes repetidos e caminhos maliciosos
 			String nome = UUID.randomUUID() + "." + extensao;
 			Files.write(pasta.resolve(nome), bytes);
 
@@ -78,7 +65,6 @@ public class ImagemService {
 		return link;
 	}
 
-	/** So apaga arquivos que foram enviados pelo painel (/uploads/produtos/...), nunca as fotos do projeto. */
 	public void apagarArquivoEnviado(String caminho) {
 		if (caminho == null || !caminho.startsWith(PREFIXO_UPLOADS)) {
 			return;
@@ -90,11 +76,9 @@ public class ImagemService {
 				Files.deleteIfExists(arquivo);
 			}
 		} catch (IOException e) {
-			// nao e grave: o arquivo so continua na pasta
 		}
 	}
 
-	// reconhece o tipo pelos primeiros bytes do arquivo
 	static String detectarExtensao(byte[] b) {
 		if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
 			return "jpg";

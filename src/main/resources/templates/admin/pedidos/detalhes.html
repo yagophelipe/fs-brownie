@@ -61,7 +61,6 @@
 						<dd th:if="${!#strings.isEmpty(pedido.observacoes)}" th:text="${pedido.observacoes}">Sem nozes</dd>
 					</dl>
 
-					<!-- abre o WhatsApp com a mensagem pronta; basta apertar enviar -->
 					<div class="botoes" th:if="${pedido.whatsappNumero != null}"
 						th:with="waUrl='https://wa.me/' + ${pedido.whatsappNumero}, aviso='Olá ' + ${pedido.nomeCliente} + '! Recebemos o seu pedido na FS Brownies. Em breve entraremos em contato para confirmar a entrega. Obrigada!'">
 						<a class="btn" target="_blank" rel="noopener" th:href="@{${waUrl}(text=${aviso})}">Avisar o cliente no WhatsApp</a>

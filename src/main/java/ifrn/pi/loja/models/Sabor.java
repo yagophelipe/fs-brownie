@@ -9,13 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
-/**
- * Um sabor de um produto (ex.: o produto "Brownie" tem os sabores Oreo, Ninho, Kit Kat...).
- * Cada sabor pode ter a sua propria foto: ela aparece quando o cliente escolhe o sabor.
- */
 @Entity
 public class Sabor {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -27,7 +22,6 @@ public class Sabor {
 	@Column(length = 100)
 	private String nome;
 
-	// caminho (/img/... ou /uploads/...) ou link https://; vazio = fica a foto do produto
 	private String imagem;
 
 	public Long getId() {

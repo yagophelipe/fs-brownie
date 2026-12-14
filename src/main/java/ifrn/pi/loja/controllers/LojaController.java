@@ -17,21 +17,14 @@ import ifrn.pi.loja.models.Categoria;
 import ifrn.pi.loja.models.Produto;
 import ifrn.pi.loja.repositories.ProdutoRepository;
 
-/**
- * A loja: todos os produtos a venda (com preco) e a pagina de cada produto.
- */
 @Controller
 @RequestMapping("/loja")
 public class LojaController {
-
 	@Autowired
 	private ProdutoRepository produtoRepo;
 
-	// /loja  (todos)  ou  /loja?categoria=CESTA  (so uma categoria)
 	@GetMapping
 	public ModelAndView listar(@RequestParam(required = false) Categoria categoria) {
-
-		// um grupo por categoria; categorias sem produto nao aparecem
 		Map<Categoria, List<Produto>> secoes = new LinkedHashMap<>();
 
 		for (Categoria c : Categoria.values()) {
@@ -54,7 +47,6 @@ public class LojaController {
 
 	@GetMapping("/{id}")
 	public ModelAndView detalhar(@PathVariable Long id) {
-
 		Optional<Produto> opt = produtoRepo.findById(id);
 
 		if (opt.isEmpty() || !opt.get().isDisponivel()) {

@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<!-- Pedacos reutilizados em todas as paginas -->
 
-<!-- <head> padrao: uso -> <head th:replace="~{fragmentos :: cabecalho('Titulo da pagina')}"></head> -->
 <head th:fragment="cabecalho(titulo)">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +13,6 @@
 <link rel="stylesheet" th:href="@{/css/estilo.css}">
 <link rel="stylesheet" th:href="@{/css/catalogo.css}">
 <script>
-	// marca que ha JavaScript (o menu de celular so vira "sanduiche" se houver) e liga o botao Menu
 	document.documentElement.classList.add('js');
 	document.addEventListener('click', function (evento) {
 		var botao = evento.target.closest ? evento.target.closest('.menu-botao') : null;
@@ -28,7 +25,6 @@
 
 <body>
 
-	<!-- Rodape: uso -> <footer th:replace="~{fragmentos :: rodape}"></footer> -->
 	<footer th:fragment="rodape" class="rodape">
 		<div class="container">
 			<div>
@@ -48,12 +44,10 @@
 		</div>
 	</footer>
 
-	<!-- Card de produto da LOJA: uso -> <article th:replace="~{fragmentos :: cardProduto(${p})}"></article> -->
 	<article th:fragment="cardProduto(p)" class="card-produto">
 		<a class="foto" th:href="@{/loja/{id}(id=${p.id})}" th:attr="aria-label=${p.nome}">
 			<img th:if="${!#strings.isEmpty(p.imagem)}" th:src="@{${p.imagem}}" th:alt="${p.nome}" loading="lazy">
 			<span class="icone" th:if="${#strings.isEmpty(p.imagem)}" th:text="${p.categoria.icone}" aria-hidden="true">🍫</span>
-			<!-- cestas nao mostram preco: o valor varia e e combinado pelo WhatsApp -->
 			<span class="etiqueta" th:unless="${p.categoria.precoSobConsulta}"
 				th:text="'R$ ' + ${#numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}">R$ 12,00</span>
 		</a>
@@ -62,23 +56,19 @@
 			<h3><a th:href="@{/loja/{id}(id=${p.id})}" th:text="${p.nome}">Brownie</a></h3>
 			<p class="card-desc" th:text="${p.descricao}">Descrição</p>
 
-			<!-- cestas: pedir pelo WhatsApp -->
 			<a class="btn btn-whatsapp btn-bloco" target="_blank" rel="noopener" th:if="${p.categoria.precoSobConsulta}"
 				th:with="waUrl='https://wa.me/' + ${lojaWhatsapp}, waTexto='Olá! Vi a ' + ${p.nome} + ' no site e quero pedir uma cesta. Podemos conversar sobre os itens e o valor?'"
 				th:href="@{${waUrl}(text=${waTexto})}">Pedir pelo WhatsApp</a>
 
-			<!-- brownie com sabores: escolher o sabor -->
 			<a class="btn btn-pequeno btn-bloco" th:if="${!p.categoria.precoSobConsulta and !p.listaSabores.isEmpty()}"
 				th:href="@{/loja/{id}(id=${p.id})}">Escolher o sabor</a>
 
-			<!-- demais produtos -->
 			<a class="btn btn-pequeno btn-bloco" th:if="${!p.categoria.precoSobConsulta and p.listaSabores.isEmpty()}"
 				th:href="@{/loja/{id}(id=${p.id})}"
 				th:text="${p.permitePersonalizacao} ? 'Personalizar e pedir' : 'Ver detalhes'">Ver detalhes</a>
 		</div>
 	</article>
 
-	<!-- Card de apresentacao, SEM preco (pagina inicial): uso -> <article th:replace="~{fragmentos :: cardApresentacao(${p})}"></article> -->
 	<article th:fragment="cardApresentacao(p)" class="card-produto">
 		<a class="foto" th:href="@{/loja/{id}(id=${p.id})}" th:attr="aria-label=${p.nome}">
 			<img th:if="${!#strings.isEmpty(p.imagem)}" th:src="@{${p.imagem}}" th:alt="${p.nome}" loading="lazy">
@@ -93,8 +83,6 @@
 		</div>
 	</article>
 
-	<!-- Cabecalho do PAINEL: so "Painel" e "Sair".
-	     Uso -> <header th:replace="~{fragmentos :: adminTopo}"></header> -->
 	<header th:fragment="adminTopo" class="nav nav-admin">
 		<div class="container nav-interno">
 			<a class="marca" th:href="@{${linkPainel != null ? linkPainel : '/inicio'}}">FS Brownies</a>
@@ -109,9 +97,7 @@
 		</div>
 	</header>
 
-	<!-- Sub-menu do painel: uso -> <nav th:replace="~{fragmentos :: adminMenu('produtos')}"></nav> -->
 	<nav th:fragment="adminMenu(ativo)" class="filtros" aria-label="Painel da loja">
-		<!-- Produtos e Usuarios so aparecem para a administradora; o funcionario ve so os pedidos -->
 		<a th:if="${ehAdmin}" th:href="@{/admin/produtos}" th:classappend="${ativo == 'produtos'} ? 'ativo'">Produtos</a>
 		<a th:href="@{/admin/pedidos}" th:classappend="${ativo == 'pedidos'} ? 'ativo'">Pedidos</a>
 		<a th:if="${ehAdmin}" th:href="@{/admin/usuarios}" th:classappend="${ativo == 'usuarios'} ? 'ativo'">Usuários</a>

@@ -1,20 +1,13 @@
-/* =========================================================
-   FS Brownies - estilo.css
-   Paleta tirada da logo: creme texturizado, dourado do anel,
-   marrom medio da tigela e marrom escuro das letras.
-   Fontes: Cormorant Garamond (titulos) + Figtree (texto)
-   (complemento das cestas e sabores: catalogo.css)
-   ========================================================= */
 
 :root {
-  --creme: #f8f3ea;          /* fundo da pagina */
-  --papel: #fffdf8;          /* cartoes e paineis */
-  --areia: #efe2cd;          /* marrom bem claro: faixas, selos, rodape */
-  --marrom-claro: #d9c1a0;   /* bordas e divisorias */
-  --marrom: #8a5a44;         /* marrom da tigela: links e detalhes */
-  --marrom-escuro: #2e1c14;  /* letras da logo: texto principal */
-  --suave: #6e5546;          /* texto secundario */
-  --dourado: #c4a053;        /* anel da logo */
+  --creme: #f8f3ea;
+  --papel: #fffdf8;
+  --areia: #efe2cd;
+  --marrom-claro: #d9c1a0;
+  --marrom: #8a5a44;
+  --marrom-escuro: #2e1c14;
+  --suave: #6e5546;
+  --dourado: #c4a053;
   --dourado-claro: #e6d3a3;
 
   --verde: #2f6b3a;
@@ -26,7 +19,6 @@
   --fonte-texto: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* ---------- Base ---------- */
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -68,7 +60,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* ---------- Menu ---------- */
 .nav { background: var(--papel); border-bottom: 3px solid var(--dourado); position: sticky; top: 0; z-index: 10; }
 .nav-interno {
   display: flex; align-items: center; justify-content: space-between;
@@ -97,7 +88,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   font-size: .85rem; font-weight: 700; text-align: center;
 }
 
-/* conta no menu (Entrar / Ola, Maria / Painel / Sair) */
 .menu-conta {
   display: flex; align-items: center; gap: .15rem;
   margin-left: .5rem; padding-left: .7rem; border-left: 1px solid var(--marrom-claro);
@@ -110,7 +100,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 }
 .link-botao:hover { background: var(--areia); }
 
-/* ---------- Botoes ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem;
   border: 2px solid transparent; cursor: pointer;
@@ -121,7 +110,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 }
 .btn:hover { background: var(--marrom-escuro); color: var(--creme); }
 .btn:active { transform: translateY(1px); }
-/* todo caminho para a LOJA usa este botao: marrom escuro com filete dourado */
 .btn-loja {
   background: var(--marrom-escuro); color: var(--creme); border-color: var(--marrom-escuro);
   box-shadow: 0 3px 0 var(--dourado);
@@ -136,7 +124,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .btn-pequeno { padding: .4rem .95rem; font-size: .92rem; min-height: 2.25rem; }
 .btn-bloco { display: flex; width: 100%; }
 
-/* ---------- Tela de abertura (logo) ---------- */
 .splash {
   min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem;
   background: radial-gradient(circle at 50% 30%, var(--papel) 0, var(--creme) 55%, var(--areia) 100%);
@@ -158,7 +145,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- Pagina inicial ---------- */
 .hero {
   display: grid; grid-template-columns: 1.15fr .85fr; gap: 3.5rem;
   align-items: center; padding-block: 1rem 3.5rem;
@@ -194,7 +180,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .secao-topo-compacta { margin-top: 2.2rem; }
 .secao-rodape { margin-top: 1.6rem; }
 
-/* ---------- Cards de produto ---------- */
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 1.6rem; }
 
 .card-produto {
@@ -209,7 +194,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .foto img { object-fit: cover; }
 .foto .icone { display: grid; place-items: center; font-size: 4.2rem; }
 
-/* o preco como etiqueta de presente dourada */
 .etiqueta {
   position: absolute; top: .9rem; right: .9rem;
   padding: .25rem .85rem .25rem 1.7rem;
@@ -242,7 +226,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   color: var(--marrom-escuro); font-size: .82rem; font-weight: 700;
 }
 
-/* ---------- Filtros e sub-menu ---------- */
 .filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.6rem; }
 .filtros a {
   padding: .4rem 1.1rem; border: 2px solid var(--marrom); border-radius: 999px;
@@ -250,14 +233,12 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 }
 .filtros a:hover, .filtros a.ativo { background: var(--marrom); border-color: var(--marrom); color: #fff; }
 
-/* ---------- Detalhe do produto ---------- */
 .detalhe { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
 .detalhe .foto { aspect-ratio: 3 / 4; border: 1px solid var(--marrom-claro); border-radius: 6px; }
 .detalhe .descricao { font-size: 1.1rem; }
 .detalhe form { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 2px dashed var(--marrom-claro); }
 .voltar { display: inline-block; margin-bottom: 1.2rem; font-weight: 600; }
 
-/* ---------- Paineis e formularios ---------- */
 .painel { background: var(--papel); border: 1px solid var(--marrom-claro); border-top: 3px solid var(--dourado); border-radius: 6px; padding: 1.6rem; }
 .painel h2, .painel h3 { margin-bottom: .8rem; }
 .painel-estreito { max-width: 640px; }
@@ -301,7 +282,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   background: var(--verde-fundo); color: var(--verde); font-weight: 600;
 }
 
-/* ---------- Tabelas ---------- */
 .tabela-wrap { overflow-x: auto; background: var(--papel); border: 1px solid var(--marrom-claro); border-radius: 6px; }
 .tabela { width: 100%; border-collapse: collapse; }
 .tabela th {
@@ -320,7 +300,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .miniatura { width: 48px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid var(--marrom-claro); }
 .miniatura-vazia { display: grid; place-items: center; background: var(--areia); font-size: 1.4rem; }
 
-/* ---------- Selos de status ---------- */
 .selo { display: inline-block; padding: .1rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
 .selo-ativo { background: var(--verde-fundo); color: var(--verde); }
 .selo-inativo { background: var(--areia); color: var(--suave); }
@@ -330,7 +309,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .status-entregue { background: var(--verde-fundo); color: var(--verde); }
 .status-cancelado { background: var(--vermelho-fundo); color: var(--vermelho); }
 
-/* ---------- Resumo do pedido e carrinho ---------- */
 .resumo-linha { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--marrom-claro); }
 .resumo-linha small { display: block; color: var(--suave); white-space: pre-line; }
 .resumo-total {
@@ -345,7 +323,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .carrinho-rodape form { margin: 0; }
 .carrinho-rodape .resumo-total { margin: 0; padding: 0; border: 0; min-width: min(16rem, 100%); gap: 2rem; }
 
-/* ---------- Estados vazios, confirmacao, sobre nos ---------- */
 .vazio { padding: 3rem 1.5rem; text-align: center; background: var(--papel); border: 2px dashed var(--marrom-claro); border-radius: 6px; }
 .vazio p { margin-inline: auto; color: var(--suave); }
 .confirmacao { padding: 2rem; background: var(--verde-fundo); border: 1px solid var(--verde); border-radius: 6px; margin-bottom: 2rem; }
@@ -363,7 +340,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .chamada-final h2 { margin-bottom: .6rem; }
 .chamada-final p { margin-inline: auto; }
 
-/* ---------- Conta: login e cadastro ---------- */
 .acesso {
   min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem;
   background: radial-gradient(circle at 50% 20%, var(--papel) 0, var(--creme) 55%, var(--areia) 100%);
@@ -377,7 +353,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .acesso-painel h1 { font-size: 2.4rem; margin-bottom: .2rem; }
 .acesso-links { margin: 1rem 0 0; text-align: center; max-width: none; }
 
-/* ---------- Painel: formulario do produto com previa ---------- */
 .form-previa { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
 .previa { position: sticky; top: 5rem; }
 .previa h2 { font-size: 1.6rem; }
@@ -389,7 +364,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .previa-foto img { object-fit: cover; }
 .previa-foto .icone { display: grid; place-items: center; font-size: 4rem; opacity: .6; }
 
-/* ---------- Pagamento ---------- */
 .opcoes-pagamento { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: .7rem; margin-bottom: .4rem; }
 .opcao { position: relative; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -404,7 +378,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .opcao input:disabled + label { opacity: .6; cursor: not-allowed; }
 .opcao-icone { font-size: 1.4rem; line-height: 1; }
 
-/* a telinha do troco */
 .telinha-troco {
   margin-top: 1rem; padding: 1.2rem 1.3rem; background: var(--areia);
   border: 2px solid var(--dourado); border-radius: 8px; animation: entrada .3s ease-out both;
@@ -415,7 +388,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .telinha-troco .campo { margin-bottom: 0; }
 .telinha-troco .opcao label { background: #fff; }
 
-/* Pix na confirmacao */
 .pix-bloco { margin-top: 1.1rem; }
 .pix-rotulo { margin: 0 0 .3rem; font-weight: 700; }
 .pix-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
@@ -426,7 +398,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 }
 .pix-codigo { display: block; width: 100%; margin-bottom: .6rem; resize: none; color: var(--marrom-escuro); }
 
-/* ---------- Rodape ---------- */
 .rodape { background: var(--areia); border-top: 3px solid var(--dourado); padding-block: 2.2rem 1.6rem; font-size: .96rem; }
 .rodape .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1.2rem 2rem; }
 .rodape p { margin: 0 0 .3rem; }
@@ -434,9 +405,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .rodape-direitos { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--marrom-claro); color: var(--suave); font-size: .9rem; }
 .rodape-direitos a { margin-left: 1rem; }
 
-/* ---------- RESPONSIVO ---------- */
-
-/* menu de celular (escondido no computador) */
 .nav-acoes { display: none; align-items: center; gap: .5rem; }
 .carrinho-rapido {
   display: inline-flex; align-items: center; min-height: 2.5rem; padding: .45rem .9rem; border-radius: 999px;
@@ -449,13 +417,11 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 }
 .nav.aberto .menu-botao { background: var(--marrom); color: #fff; }
 
-/* telas muito largas (monitores grandes, TVs) */
 @media (min-width: 1400px) {
   html { font-size: 106.25%; }
   .container { width: min(1280px, 100% - 4rem); }
 }
 
-/* tablets */
 @media (max-width: 860px) {
   .hero, .detalhe, .duas-colunas, .form-previa { grid-template-columns: 1fr; gap: 2rem; }
   .hero-foto { max-width: 300px; order: -1; }
@@ -463,12 +429,11 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   .previa { position: static; }
 }
 
-/* tablets em pe e celulares grandes */
 @media (max-width: 760px) {
   .nav-interno { gap: .3rem 1rem; }
   .nav-acoes { display: flex; margin-left: auto; }
   .js .menu-botao { display: inline-flex; }
-  .nav-lista .item-carrinho { display: none; } /* o carrinho ja fica no topo */
+  .nav-lista .item-carrinho { display: none; }
 
   .nav-lista { flex-basis: 100%; flex-direction: column; align-items: stretch !important; gap: .15rem; padding-bottom: .5rem; }
   .js .nav-lista { display: none; }
@@ -485,7 +450,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   .secao-topo { margin-top: 2.4rem; }
 }
 
-/* tabelas viram cartoes empilhados (carrinho, lista de produtos e de pedidos) */
 @media (max-width: 640px) {
   .tabela-wrap { overflow: visible; background: none; border: 0; }
   .tabela, .tabela tbody, .tabela tr, .tabela td { display: block; width: 100%; }
@@ -506,7 +470,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   .acoes { justify-content: flex-end; }
 }
 
-/* celulares */
 @media (max-width: 520px) {
   main.container { padding-block: 1.5rem 3rem; }
   .painel { padding: 1.2rem; }
@@ -521,14 +484,12 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   .previa-foto { max-width: 360px; }
 }
 
-/* celular deitado: pouca altura */
 @media (max-height: 520px) and (orientation: landscape) {
   .splash { padding: 1rem; }
   .splash-conteudo { gap: .8rem; }
   .splash-texto { font-size: 1.2rem; }
 }
 
-/* telas de toque: alvos maiores */
 @media (pointer: coarse) {
   .btn-pequeno, .filtros a, .link-botao { min-height: 2.75rem; }
   .filtros a { display: inline-flex; align-items: center; }
@@ -540,7 +501,6 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
   .splash-logo, .splash-texto, .splash .btn, .telinha-troco { animation: none; }
 }
 
-/* ---------- LGPD: aviso nos formularios e pagina da Politica de Privacidade ---------- */
 .aviso-lgpd { font-size: .9rem; color: var(--suave); margin: .5rem 0 1rem; }
 .texto-legal { max-width: 760px; }
 .texto-legal h2 { font-size: 1.25rem; margin-top: 2rem; }
@@ -548,6 +508,5 @@ main.container { padding-block: 2.5rem 4rem; min-height: 65vh; }
 .texto-legal li { margin-bottom: .4rem; }
 .rodape-direitos a { margin-left: 1rem; }
 
-/* ---------- Painel: aviso de produtos com informacao provisoria ---------- */
 .aviso-painel { background: #fff6dd; border: 1px solid #e3c46b; border-radius: 6px; padding: .8rem 1rem; margin-bottom: 1rem; }
 .aviso-painel ul { margin: .4rem 0 0; padding-left: 1.2rem; }

@@ -17,7 +17,6 @@ import jakarta.persistence.Id;
 
 @Entity
 public class Pedido {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -25,9 +24,8 @@ public class Pedido {
 	private String nomeCliente;
 	private String telefone;
 
-	// ---- endereco de entrega, um campo para cada informacao ----
 	@Column(length = 9)
-	private String cep; // 00000-000
+	private String cep;
 
 	@Column(length = 150)
 	private String rua;
@@ -41,11 +39,9 @@ public class Pedido {
 	@Column(length = 100)
 	private String cidade;
 
-	// apartamento, casa de esquina, ponto de referencia (opcional)
 	@Column(length = 200)
 	private String complemento;
 
-	// dia em que o cliente quer receber (campo <input type="date"> envia yyyy-MM-dd)
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 	private LocalDate dataEntrega;
 
@@ -54,22 +50,18 @@ public class Pedido {
 
 	private LocalDateTime dataHora;
 
-	// varchar de proposito: assim novos status podem ser criados sem mexer na tabela
 	@Enumerated(EnumType.STRING)
 	@Column(length = 30, columnDefinition = "varchar(30)")
 	private StatusPedido status;
 
 	private BigDecimal total;
 
-	// ---- pagamento (feito na entrega, ou por Pix) ----
 	@Enumerated(EnumType.STRING)
 	@Column(length = 30, columnDefinition = "varchar(30)")
 	private FormaPagamento formaPagamento;
 
-	// so para pagamento em dinheiro: o cliente precisa de troco?
 	private Boolean precisaTroco;
 
-	// ... e para qual nota? (ex.: 100.00). Maior que o total do pedido.
 	private BigDecimal trocoPara;
 
 	public Long getId() {
@@ -208,7 +200,6 @@ public class Pedido {
 		this.trocoPara = trocoPara;
 	}
 
-	// nao vira coluna: quanto de troco o entregador precisa levar (null = nao precisa)
 	public BigDecimal getValorTroco() {
 		if (trocoPara != null && total != null && trocoPara.compareTo(total) > 0) {
 			return trocoPara.subtract(total);
@@ -216,7 +207,6 @@ public class Pedido {
 		return null;
 	}
 
-	// nao vira coluna: telefone do cliente no formato do WhatsApp (5584999111144), ou null se invalido
 	public String getWhatsappNumero() {
 		return Telefones.paraWhatsapp(telefone);
 	}

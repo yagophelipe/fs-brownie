@@ -11,7 +11,6 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class ItemPedido {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -24,10 +23,8 @@ public class ItemPedido {
 
 	private int quantidade;
 
-	// preco do produto NO MOMENTO da compra (se o preco mudar depois, o pedido antigo nao muda)
 	private BigDecimal precoUnitario;
 
-	// sabor escolhido e observacoes ("Sabor: Oreo")
 	@Column(length = 1000)
 	private String personalizacao;
 
@@ -79,7 +76,6 @@ public class ItemPedido {
 		this.personalizacao = personalizacao;
 	}
 
-	// nao vira coluna no banco: e calculado na hora
 	public BigDecimal getSubtotal() {
 		return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
 	}

@@ -15,7 +15,6 @@
 		<p class="aviso-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Mensagem de erro</p>
 		<p class="aviso-ok" role="status" th:if="${ok != null}" th:text="${ok}">Feito.</p>
 
-		<!-- novo sabor (o token CSRF tambem vai no endereco: formularios com arquivo precisam disso) -->
 		<form class="painel painel-estreito espaco-baixo"
 			th:action="@{/admin/produtos/{id}/sabores(id=${produto.id},${_csrf.parameterName}=${_csrf.token})}"
 			method="post" enctype="multipart/form-data">

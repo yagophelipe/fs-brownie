@@ -41,7 +41,6 @@
 								<form class="qtd-form" th:action="@{/carrinho/atualizar/{i}(i=${st.index})}" method="post">
 									<input class="qtd-auto" type="number" name="quantidade" th:value="${item.quantidade}"
 										min="1" max="99" required th:attr="aria-label='Quantidade de ' + ${item.nome}">
-									<!-- sem JavaScript o botao aparece; com JavaScript o carrinho atualiza sozinho -->
 									<noscript><button class="btn btn-secundario btn-pequeno" type="submit">Atualizar</button></noscript>
 								</form>
 							</td>
@@ -78,7 +77,6 @@
 	<footer th:replace="~{fragmentos :: rodape}"></footer>
 
 	<script>
-		// atualiza o carrinho sozinho sempre que a quantidade muda
 		document.querySelectorAll('.qtd-auto').forEach(function (campo) {
 			campo.addEventListener('change', function () {
 				if (campo.value === '') { return; }

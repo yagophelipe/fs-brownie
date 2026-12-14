@@ -41,7 +41,6 @@
 						</p>
 					</div>
 
-					<!-- busca do Google Maps: so aparece se houver chave configurada e a internet responder -->
 					<div class="campo" id="busca-google-bloco" hidden>
 						<label>Ou busque pelo nome da rua</label>
 						<div id="busca-google-local"></div>
@@ -79,7 +78,6 @@
 							placeholder="Ex.: casa azul, perto da praça">
 					</div>
 
-					<!-- sugestoes de bairro enquanto a pessoa digita -->
 					<datalist id="lista-bairros">
 						<option th:each="b : ${bairros}" th:value="${b}"></option>
 					</datalist>
@@ -98,7 +96,6 @@
 						placeholder="Horário preferido, alergias, instruções para o entregador"></textarea>
 				</div>
 
-				<!-- ===== Forma de pagamento ===== -->
 				<fieldset class="campo-endereco campo-pagamento">
 					<legend>Forma de pagamento</legend>
 
@@ -114,7 +111,6 @@
 					</div>
 					<p class="ajuda" id="pag-ajuda" aria-live="polite">Escolha como você prefere pagar.</p>
 
-					<!-- a telinha do troco: aparece quando a pessoa escolhe Dinheiro -->
 					<div class="telinha-troco" id="telinha-troco" role="group" aria-labelledby="troco-titulo">
 						<h3 id="troco-titulo">Pagamento em dinheiro</h3>
 						<p class="troco-pergunta">Você precisa de troco?</p>

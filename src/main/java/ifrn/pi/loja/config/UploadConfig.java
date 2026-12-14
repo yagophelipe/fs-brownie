@@ -10,13 +10,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * As fotos enviadas pelo painel ficam numa pasta FORA do projeto compilado (por padrao ./uploads)
- * e sao entregues ao navegador no endereco /uploads/...
- */
 @Configuration
 public class UploadConfig implements WebMvcConfigurer {
-
 	@Value("${loja.uploads.pasta}")
 	private String pastaUploads;
 

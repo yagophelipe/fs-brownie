@@ -1,10 +1,3 @@
-/*
- * Forma de pagamento (pedidos/checkout.html)
- *  - mostra a explicacao de cada forma de pagamento;
- *  - ao escolher DINHEIRO, abre a "telinha" que pergunta se precisa de troco;
- *  - se precisa de troco, pede o valor da nota.
- * Sem JavaScript a telinha fica sempre visivel e o servidor confere tudo no envio.
- */
 (function () {
   'use strict';
 
@@ -37,14 +30,12 @@
       ajuda.textContent = forma ? forma.getAttribute('data-ajuda') : 'Escolha como você prefere pagar.';
     }
 
-    // a telinha so existe para quem paga em dinheiro
     telinha.hidden = !dinheiro;
     naoPrecisa.disabled = !dinheiro;
     precisa.disabled = !dinheiro;
     naoPrecisa.required = dinheiro;
     precisa.required = dinheiro;
 
-    // o valor da nota so e pedido a quem precisa de troco
     campoValor.hidden = !querTroco;
     valor.disabled = !querTroco;
     valor.required = querTroco;

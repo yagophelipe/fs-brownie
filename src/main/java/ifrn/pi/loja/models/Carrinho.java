@@ -9,14 +9,9 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
-/**
- * Um carrinho para cada visitante (escopo de sessao). Basta injetar com
- * @Autowired em qualquer controller.
- */
 @Component
 @SessionScope
 public class Carrinho implements Serializable {
-
 	private static final long serialVersionUID = 1L;
 	private static final int LIMITE_PERSONALIZACAO = 500;
 
@@ -28,7 +23,6 @@ public class Carrinho implements Serializable {
 			texto = texto.substring(0, LIMITE_PERSONALIZACAO);
 		}
 
-		// mesmo produto com a mesma personalizacao (ex.: mesmo sabor): soma a quantidade
 		for (ItemCarrinho item : itens) {
 			if (item.getProdutoId().equals(produto.getId()) && item.getPersonalizacao().equalsIgnoreCase(texto)) {
 				item.setQuantidade(Math.min(item.getQuantidade() + quantidade, 99));

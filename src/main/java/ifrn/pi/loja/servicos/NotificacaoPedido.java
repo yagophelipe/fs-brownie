@@ -7,14 +7,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import ifrn.pi.loja.repositories.PedidoRepository;
 
-/**
- * Quando um pedido e gravado, avisa o cliente no WhatsApp.
- * So roda DEPOIS que o pedido foi salvo de verdade no banco e em segundo plano,
- * entao uma falha no WhatsApp nunca atrapalha nem desfaz o pedido.
- */
 @Component
 public class NotificacaoPedido {
-
 	@Autowired
 	private PedidoRepository pedidoRepo;
 

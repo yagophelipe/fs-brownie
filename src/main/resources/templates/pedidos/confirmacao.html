@@ -17,11 +17,9 @@
 			</div>
 		</section>
 
-		<!-- como pagar -->
 		<section class="painel espaco-baixo" aria-labelledby="pagamento-titulo" th:if="${pedido.formaPagamento != null}">
 			<h2 id="pagamento-titulo">Pagamento: <span th:text="${pedido.formaPagamento.descricao}">Pix</span></h2>
 
-			<!-- Pix -->
 			<th:block th:if="${pedido.formaPagamento.name() == 'PIX'}">
 				<th:block th:if="${pixChave != null}">
 					<p>Faça o Pix de
@@ -45,7 +43,6 @@
 				<p th:if="${pixChave == null}">Vamos enviar a chave Pix para o seu WhatsApp, para você fazer o pagamento.</p>
 			</th:block>
 
-			<!-- Dinheiro -->
 			<th:block th:if="${pedido.formaPagamento.name() == 'DINHEIRO'}">
 				<p>Pagamento em dinheiro na entrega.</p>
 				<p th:if="${pedido.precisaTroco != null and pedido.precisaTroco and pedido.valorTroco != null}">
@@ -54,7 +51,6 @@
 				<p th:if="${pedido.precisaTroco != null and !pedido.precisaTroco}">Você informou que não precisa de troco.</p>
 			</th:block>
 
-			<!-- Cartao -->
 			<p th:if="${pedido.formaPagamento.name() == 'CARTAO'}">Pagamento no cartão na entrega, pela maquininha.</p>
 		</section>
 
