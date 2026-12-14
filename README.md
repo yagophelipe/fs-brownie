@@ -72,8 +72,18 @@ Não envie a senha para o GitHub.
 | `/login`, `/cadastro` | Aparecem antes de enviar o pedido; dá para continuar sem cadastro |
 | `/admin/produtos` | Painel: produtos, fotos (upload ou link) e **Sabores** de cada produto |
 | `/admin/pedidos` | Painel: pedidos, pagamento, troco, status e botão de avisar o cliente no WhatsApp |
+| `/admin/usuarios` | Painel: contas cadastradas; a administradora define quem é funcionário |
 
-O painel só abre com a conta de administradora (botão **Entrar** do menu).
+### Perfis de acesso
+
+| Perfil | O que pode fazer |
+|---|---|
+| Cliente | Comprar com a própria conta (cadastro em `/cadastro`) |
+| Funcionário | Ver os pedidos e mudar o status (`/admin/pedidos`) |
+| Administradora | O painel inteiro: produtos, sabores, pedidos e usuários |
+
+A conta de administradora é criada sozinha ao iniciar. Para ter um funcionário, a pessoa cria uma conta em
+`/cadastro` e a administradora muda o perfil dela em **Painel → Usuários**. A mudança vale no próximo login.
 
 ## Catálogo
 

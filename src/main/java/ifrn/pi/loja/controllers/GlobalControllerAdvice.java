@@ -55,8 +55,25 @@ public class GlobalControllerAdvice {
 
 	@ModelAttribute("ehAdmin")
 	public boolean ehAdmin() {
+		return temPapel("ROLE_ADMIN");
+	}
+
+	// endereco do painel no menu: a administradora abre nos produtos; o funcionario, nos pedidos;
+	// clientes e visitantes nao veem o link (null)
+	@ModelAttribute("linkPainel")
+	public String linkPainel() {
+		if (temPapel("ROLE_ADMIN")) {
+			return "/admin/produtos";
+		}
+		if (temPapel("ROLE_FUNCIONARIO")) {
+			return "/admin/pedidos";
+		}
+		return null;
+	}
+
+	private boolean temPapel(String papel) {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		return logado(auth) && auth.getAuthorities().stream().anyMatch(p -> p.getAuthority().equals("ROLE_ADMIN"));
+		return logado(auth) && auth.getAuthorities().stream().anyMatch(p -> p.getAuthority().equals(papel));
 	}
 
 	@ModelAttribute("lojaWhatsapp")

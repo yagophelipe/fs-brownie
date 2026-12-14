@@ -94,6 +94,14 @@ public class LojaApplication {
 				LOG.warn("Não foi possível conferir a forma de pagamento dos pedidos antigos: {}", e.getMessage());
 			}
 
+			// bancos criados por versoes antigas podem ter a coluna "papel" como enum do MySQL,
+			// que recusaria o perfil FUNCIONARIO; aqui ela passa a ser texto, como no codigo atual
+			try {
+				jdbc.execute("alter table usuario modify papel varchar(20)");
+			} catch (Exception e) {
+				LOG.warn("Não foi possível conferir a coluna de perfil dos usuários: {}", e.getMessage());
+			}
+
 			if (!configRepo.existsById(MARCADOR_CATALOGO)) {
 				catalogoInicial(produtoRepo, saborRepo);
 				marcar(configRepo, MARCADOR_CATALOGO);
