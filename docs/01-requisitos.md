@@ -5,7 +5,7 @@
 
 ## 1. Problema e objetivo do sistema
 
-A FS Brownies é uma marca que vende brownies, copos da felicidade e cestas personalizadas. Antes do nosso projeto, todas as vendas eram feitas pelo WhatsApp e pelo Instagram. A dona da marca tinha que mandar as fotos e os preços para cada cliente, responder as mesmas perguntas várias vezes e anotar os pedidos na própria conversa.
+A FS Brownies é uma marca que vende brownies, copos da felicidade e cestas personalizadas. Antes do nosso projeto, todas as vendas eram feitas só pelo WhatsApp e pelo Instagram. A dona da marca tinha que mandar as fotos e os preços para cada cliente, responder as mesmas perguntas várias vezes e anotar os pedidos um por vez, a cada conversa/pedido.
 
 Com isso aconteciam alguns problemas: o cliente às vezes desistia porque demorava para receber resposta, alguns pedidos chegavam com o endereço incompleto ou com o sabor errado, e era difícil saber quais pedidos já tinham sido pagos ou entregues.
 
