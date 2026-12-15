@@ -20,7 +20,11 @@ Por isso decidimos fazer uma loja virtual para a marca. O objetivo é que o clie
 
 O sistema tem três perfis de acesso com login: cliente, funcionário e administradora.
 
-## 3. Requisitos funcionais
+## 3. Levantamento de requisitos
+
+Para levantar os requisitos do sistema, conversamos com a dona da FS Brownies para entender como funcionavam as vendas, quais eram as dificuldades no atendimento e o que ela gostaria de ter na loja virtual. A partir dessa conversa, conseguimos identificar as necessidades da loja e definir as funções que o sistema deveria ter, como mostrar os produtos, facilitar os pedidos e ajudar na organização das vendas.
+
+## 4. Requisitos funcionais
 
 | Código | Descrição |
 |---|---|
@@ -35,7 +39,7 @@ O sistema tem três perfis de acesso com login: cliente, funcionário e administ
 | RF09 | A administradora deve poder cadastrar, editar, esconder e excluir produtos, colocar foto (do computador ou por link) e cadastrar os sabores de cada produto. |
 | RF10 | A administradora deve poder ver os pedidos com os dados de entrega e pagamento e mudar o status (pendente, em preparo, saiu para entrega, entregue ou cancelado). |
 
-## 4. Requisitos não funcionais
+## 5. Requisitos não funcionais
 
 | Código | Descrição |
 |---|---|
@@ -43,7 +47,7 @@ O sistema tem três perfis de acesso com login: cliente, funcionário e administ
 | RNF02 | O site deve ser responsivo, ou seja, funcionar bem no celular, no tablet e no computador. |
 | RNF03 | O sistema deve ser feito em Java com Spring Boot e Thymeleaf, usando o banco de dados MySQL. |
 
-## 5. Histórias de usuário
+## 6. Histórias de usuário
 
 1. Como cliente, quero escolher o sabor do brownie e ver a foto dele, para saber exatamente o que estou comprando.
 2. Como visitante, quero fazer o pedido sem precisar criar uma conta, para comprar mais rápido.
